@@ -1,1 +1,4 @@
-// Placeholder for the application entry point.
+import { registerRootComponent } from 'expo';
+import App from './App';
+
+registerRootComponent(App);
