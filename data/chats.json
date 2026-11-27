@@ -1,1 +1,20 @@
-[]
+[
+  {
+    "id": "1",
+    "name": "Aarav Mehta",
+    "lastMessage": "See you in class tomorrow!",
+    "time": "10:42 AM"
+  },
+  {
+    "id": "2",
+    "name": "Isha Patel",
+    "lastMessage": "Thanks for sharing the notes.",
+    "time": "Yesterday"
+  },
+  {
+    "id": "3",
+    "name": "Project Group",
+    "lastMessage": "We can meet after the lecture.",
+    "time": "Monday"
+  }
+]
