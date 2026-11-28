@@ -1,8 +1,6 @@
-import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import ChatList from '../components/ChatList';
-import initialChats from '../data/chats.json';
 import {
   colors,
   fontSizes,
@@ -11,9 +9,7 @@ import {
   spacing,
 } from '../theme';
 
-export default function ChatsScreen({ navigation }) {
-  const [chats] = useState(initialChats);
-
+export default function ChatsScreen({ navigation, chats }) {
   return (
     <SafeAreaView edges={['left', 'right', 'bottom']} style={styles.container}>
       <View style={styles.heading}>
