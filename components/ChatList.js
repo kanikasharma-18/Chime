@@ -1,6 +1,17 @@
-import { FlatList, StyleSheet, Text } from 'react-native';
+import { FlatList, StyleSheet, Text, View } from 'react-native';
 import ChatItem from './ChatItem';
-import { colors, fontSizes, spacing } from '../theme';
+import { colors, fontSizes, fontWeights, spacing } from '../theme';
+
+function EmptyChatsState() {
+  return (
+    <View style={styles.emptyState}>
+      <Text style={styles.emptyHeading}>No conversations yet</Text>
+      <Text style={styles.emptyMessage}>
+        Your conversations will appear here.
+      </Text>
+    </View>
+  );
+}
 
 export default function ChatList({ chats, onSelectChat }) {
   return (
@@ -10,9 +21,7 @@ export default function ChatList({ chats, onSelectChat }) {
       renderItem={({ item }) => (
         <ChatItem chat={item} onPress={() => onSelectChat(item.id)} />
       )}
-      ListEmptyComponent={
-        <Text style={styles.emptyMessage}>No chats yet.</Text>
-      }
+      ListEmptyComponent={EmptyChatsState}
       contentContainerStyle={
         chats.length === 0 ? styles.emptyList : styles.content
       }
@@ -30,9 +39,19 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     paddingHorizontal: spacing.base,
   },
+  emptyState: {
+    alignItems: 'center',
+  },
+  emptyHeading: {
+    color: colors.text,
+    fontSize: fontSizes.sectionHeading,
+    fontWeight: fontWeights.semibold,
+    textAlign: 'center',
+  },
   emptyMessage: {
     color: colors.secondaryText,
-    fontSize: fontSizes.body,
+    fontSize: fontSizes.bodySmall,
+    marginTop: spacing.sm,
     textAlign: 'center',
   },
 });
