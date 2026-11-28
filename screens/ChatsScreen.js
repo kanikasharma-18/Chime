@@ -1,20 +1,24 @@
 import { useState } from 'react';
-import { Button, StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import ChatList from '../components/ChatList';
 import initialChats from '../data/chats.json';
+import { colors, fontSizes, fontWeights, radii, spacing } from '../theme';
 
 export default function ChatsScreen({ navigation }) {
   const [chats] = useState(initialChats);
 
   return (
-    <SafeAreaView edges={['top', 'left', 'right']} style={styles.container}>
+    <SafeAreaView edges={['left', 'right', 'bottom']} style={styles.container}>
       <View style={styles.heading}>
         <Text style={styles.headingText}>Recent chats</Text>
-        <Button
-          title="Profile"
+        <Pressable
+          accessibilityRole="button"
           onPress={() => navigation.navigate('Profile')}
-        />
+          style={styles.profileButton}
+        >
+          <Text style={styles.profileButtonText}>Profile</Text>
+        </Pressable>
       </View>
       <ChatList
         chats={chats}
@@ -26,18 +30,31 @@ export default function ChatsScreen({ navigation }) {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: '#ffffff',
+    backgroundColor: colors.background,
     flex: 1,
   },
   heading: {
     alignItems: 'center',
     flexDirection: 'row',
     justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingVertical: 8,
+    paddingBottom: spacing.md,
+    paddingHorizontal: spacing.base,
+    paddingTop: spacing.md,
   },
   headingText: {
-    fontSize: 18,
-    fontWeight: '600',
+    color: colors.text,
+    fontSize: fontSizes.screenHeading,
+    fontWeight: fontWeights.bold,
+  },
+  profileButton: {
+    backgroundColor: colors.primary,
+    borderRadius: radii.control,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
+  },
+  profileButtonText: {
+    color: colors.card,
+    fontSize: fontSizes.bodySmall,
+    fontWeight: fontWeights.semibold,
   },
 });
