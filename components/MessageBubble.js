@@ -1,4 +1,5 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import {
   colors,
   fontSizes,
@@ -7,43 +8,108 @@ import {
   spacing,
 } from '../theme';
 
+const availableReactions = ['❤️', '😂', '👍', '😮', '😢'];
+
 export default function MessageBubble({
   text,
   isOwnMessage,
   timestamp,
   sender,
+  reaction,
+  onReactionChange,
 }) {
+  const [isReactionPickerVisible, setIsReactionPickerVisible] = useState(false);
+
+  function handleReactionPress(selectedReaction) {
+    onReactionChange?.(
+      selectedReaction === reaction ? null : selectedReaction
+    );
+    setIsReactionPickerVisible(false);
+  }
+
   return (
     <View
       style={[
-        styles.container,
-        isOwnMessage ? styles.ownMessage : styles.otherMessage,
+        styles.messageRow,
+        isOwnMessage ? styles.ownMessageRow : styles.otherMessageRow,
       ]}
     >
-      {sender && !isOwnMessage ? (
-        <Text style={styles.sender}>{sender}</Text>
-      ) : null}
-      <Text style={[styles.text, isOwnMessage && styles.ownMessageText]}>
-        {text}
-      </Text>
-      {timestamp ? (
-        <Text
+      <View
+        style={[
+          styles.container,
+          isOwnMessage ? styles.ownMessage : styles.otherMessage,
+        ]}
+      >
+        {sender && !isOwnMessage ? (
+          <Text style={styles.sender}>{sender}</Text>
+        ) : null}
+        <Text style={[styles.text, isOwnMessage && styles.ownMessageText]}>
+          {text}
+        </Text>
+        {timestamp ? (
+          <Text
+            style={[
+              styles.timestamp,
+              isOwnMessage && styles.ownMessageTimestamp,
+            ]}
+          >
+            {timestamp}
+          </Text>
+        ) : null}
+      </View>
+      <View
+        style={[
+          styles.reactionArea,
+          isOwnMessage && styles.ownReactionArea,
+        ]}
+      >
+        <Pressable
+          accessibilityHint="Choose a reaction. Choose the same reaction again to remove it."
+          accessibilityLabel={reaction ? `Reaction ${reaction}` : 'Add reaction'}
+          accessibilityRole="button"
+          onPress={() =>
+            setIsReactionPickerVisible(!isReactionPickerVisible)
+          }
           style={[
-            styles.timestamp,
-            isOwnMessage && styles.ownMessageTimestamp,
+            styles.reactionButton,
+            reaction && styles.selectedReaction,
           ]}
         >
-          {timestamp}
-        </Text>
-      ) : null}
+          <Text style={styles.reactionText}>{reaction || '＋'}</Text>
+        </Pressable>
+        {isReactionPickerVisible ? (
+          <View style={styles.reactionPicker}>
+            {availableReactions.map((availableReaction) => (
+              <Pressable
+                accessibilityLabel={`React with ${availableReaction}`}
+                accessibilityRole="button"
+                key={availableReaction}
+                onPress={() => handleReactionPress(availableReaction)}
+                style={styles.reactionOption}
+              >
+                <Text style={styles.reactionText}>{availableReaction}</Text>
+              </Pressable>
+            ))}
+          </View>
+        ) : null}
+      </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  messageRow: {
+    alignItems: 'flex-start',
+    marginVertical: spacing.xs,
+  },
+  ownMessageRow: {
+    alignItems: 'flex-end',
+  },
+  otherMessageRow: {
+    alignItems: 'flex-start',
+  },
   container: {
     borderRadius: radii.bubble,
-    marginVertical: spacing.xs,
     maxWidth: '80%',
     paddingHorizontal: spacing.md,
     paddingVertical: spacing.sm,
@@ -71,6 +137,46 @@ const styles = StyleSheet.create({
   },
   ownMessageText: {
     color: colors.card,
+  },
+  reactionArea: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    marginTop: spacing.xs,
+  },
+  ownReactionArea: {
+    flexDirection: 'row-reverse',
+  },
+  reactionButton: {
+    alignItems: 'center',
+    backgroundColor: colors.card,
+    borderColor: colors.divider,
+    borderRadius: radii.control,
+    borderWidth: StyleSheet.hairlineWidth,
+    height: 28,
+    justifyContent: 'center',
+    width: 32,
+  },
+  selectedReaction: {
+    borderColor: colors.primary,
+  },
+  reactionPicker: {
+    backgroundColor: colors.card,
+    borderColor: colors.divider,
+    borderRadius: radii.control,
+    borderWidth: StyleSheet.hairlineWidth,
+    flexDirection: 'row',
+    marginHorizontal: spacing.xs,
+    paddingHorizontal: spacing.xs,
+    paddingVertical: 2,
+  },
+  reactionOption: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 28,
+    minWidth: 28,
+  },
+  reactionText: {
+    fontSize: fontSizes.body,
   },
   timestamp: {
     alignSelf: 'flex-end',
