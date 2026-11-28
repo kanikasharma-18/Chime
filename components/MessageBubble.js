@@ -1,7 +1,13 @@
 import { StyleSheet, Text, View } from 'react-native';
-import { colors, fontSizes, radii, spacing } from '../theme';
+import {
+  colors,
+  fontSizes,
+  fontWeights,
+  radii,
+  spacing,
+} from '../theme';
 
-export default function MessageBubble({ text, isOwnMessage }) {
+export default function MessageBubble({ text, isOwnMessage, timestamp }) {
   return (
     <View
       style={[
@@ -12,6 +18,16 @@ export default function MessageBubble({ text, isOwnMessage }) {
       <Text style={[styles.text, isOwnMessage && styles.ownMessageText]}>
         {text}
       </Text>
+      {timestamp ? (
+        <Text
+          style={[
+            styles.timestamp,
+            isOwnMessage && styles.ownMessageTimestamp,
+          ]}
+        >
+          {timestamp}
+        </Text>
+      ) : null}
     </View>
   );
 }
@@ -37,8 +53,19 @@ const styles = StyleSheet.create({
   text: {
     color: colors.text,
     fontSize: fontSizes.bodySmall,
+    lineHeight: fontSizes.body * 1.4,
   },
   ownMessageText: {
+    color: colors.card,
+  },
+  timestamp: {
+    alignSelf: 'flex-end',
+    color: colors.secondaryText,
+    fontSize: fontSizes.caption,
+    fontWeight: fontWeights.medium,
+    marginTop: spacing.xs,
+  },
+  ownMessageTimestamp: {
     color: colors.card,
   },
 });
