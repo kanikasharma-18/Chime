@@ -26,7 +26,7 @@ function ChatsStackNavigator() {
   return (
     <Stack.Navigator screenOptions={stackScreenOptions}>
       <Stack.Screen
-        name="Chats"
+        name="ChatList"
         component={ChatsScreen}
         options={{ title: 'Chats' }}
       />

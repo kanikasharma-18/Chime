@@ -7,7 +7,12 @@ import {
   spacing,
 } from '../theme';
 
-export default function MessageBubble({ text, isOwnMessage, timestamp }) {
+export default function MessageBubble({
+  text,
+  isOwnMessage,
+  timestamp,
+  sender,
+}) {
   return (
     <View
       style={[
@@ -15,6 +20,9 @@ export default function MessageBubble({ text, isOwnMessage, timestamp }) {
         isOwnMessage ? styles.ownMessage : styles.otherMessage,
       ]}
     >
+      {sender && !isOwnMessage ? (
+        <Text style={styles.sender}>{sender}</Text>
+      ) : null}
       <Text style={[styles.text, isOwnMessage && styles.ownMessageText]}>
         {text}
       </Text>
@@ -54,6 +62,12 @@ const styles = StyleSheet.create({
     color: colors.text,
     fontSize: fontSizes.bodySmall,
     lineHeight: fontSizes.body * 1.4,
+  },
+  sender: {
+    color: colors.primary,
+    fontSize: fontSizes.caption,
+    fontWeight: fontWeights.semibold,
+    marginBottom: spacing.xs,
   },
   ownMessageText: {
     color: colors.card,
