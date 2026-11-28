@@ -1,4 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { colors, fontSizes, fontWeights, radii, spacing } from '../theme';
 
 export default function ChatItem({ chat, onPress }) {
   return (
@@ -22,27 +23,32 @@ export default function ChatItem({ chat, onPress }) {
 const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
-    borderBottomColor: '#e5e5e5',
-    borderBottomWidth: StyleSheet.hairlineWidth,
+    backgroundColor: colors.card,
+    borderColor: colors.divider,
+    borderRadius: radii.card,
+    borderWidth: StyleSheet.hairlineWidth,
     flexDirection: 'row',
-    paddingHorizontal: 16,
-    paddingVertical: 14,
+    marginBottom: spacing.sm,
+    paddingHorizontal: spacing.base,
+    paddingVertical: spacing.md,
   },
   details: {
     flex: 1,
-    marginRight: 12,
+    marginRight: spacing.md,
   },
   name: {
-    fontSize: 16,
-    fontWeight: '600',
-    marginBottom: 4,
+    color: colors.text,
+    fontSize: fontSizes.body,
+    fontWeight: fontWeights.semibold,
+    marginBottom: spacing.xs,
   },
   message: {
-    color: '#666666',
-    fontSize: 14,
+    color: colors.secondaryText,
+    fontSize: fontSizes.bodySmall,
   },
   time: {
-    color: '#666666',
-    fontSize: 12,
+    color: colors.secondaryText,
+    fontSize: fontSizes.caption,
+    fontWeight: fontWeights.medium,
   },
 });

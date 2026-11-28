@@ -1,4 +1,5 @@
 import { StyleSheet, Text, View } from 'react-native';
+import { colors, fontSizes, radii, spacing } from '../theme';
 
 export default function MessageBubble({ text, isOwnMessage }) {
   return (
@@ -8,28 +9,36 @@ export default function MessageBubble({ text, isOwnMessage }) {
         isOwnMessage ? styles.ownMessage : styles.otherMessage,
       ]}
     >
-      <Text style={styles.text}>{text}</Text>
+      <Text style={[styles.text, isOwnMessage && styles.ownMessageText]}>
+        {text}
+      </Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    borderRadius: 16,
-    marginVertical: 4,
+    borderRadius: radii.bubble,
+    marginVertical: spacing.xs,
     maxWidth: '80%',
-    paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingHorizontal: spacing.md,
+    paddingVertical: spacing.sm,
   },
   ownMessage: {
     alignSelf: 'flex-end',
-    backgroundColor: '#dcecff',
+    backgroundColor: colors.primary,
   },
   otherMessage: {
+    backgroundColor: colors.card,
+    borderColor: colors.divider,
+    borderWidth: StyleSheet.hairlineWidth,
     alignSelf: 'flex-start',
-    backgroundColor: '#eeeeee',
   },
   text: {
-    fontSize: 15,
+    color: colors.text,
+    fontSize: fontSizes.bodySmall,
+  },
+  ownMessageText: {
+    color: colors.card,
   },
 });

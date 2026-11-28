@@ -1,5 +1,6 @@
 import { FlatList, StyleSheet, Text } from 'react-native';
 import ChatItem from './ChatItem';
+import { colors, fontSizes, spacing } from '../theme';
 
 export default function ChatList({ chats, onSelectChat }) {
   return (
@@ -12,18 +13,26 @@ export default function ChatList({ chats, onSelectChat }) {
       ListEmptyComponent={
         <Text style={styles.emptyMessage}>No chats yet.</Text>
       }
-      contentContainerStyle={chats.length === 0 ? styles.emptyList : undefined}
+      contentContainerStyle={
+        chats.length === 0 ? styles.emptyList : styles.content
+      }
     />
   );
 }
 
 const styles = StyleSheet.create({
+  content: {
+    paddingBottom: spacing.xl,
+    paddingHorizontal: spacing.base,
+  },
   emptyList: {
     flexGrow: 1,
     justifyContent: 'center',
+    paddingHorizontal: spacing.base,
   },
   emptyMessage: {
-    color: '#666666',
+    color: colors.secondaryText,
+    fontSize: fontSizes.body,
     textAlign: 'center',
   },
 });
