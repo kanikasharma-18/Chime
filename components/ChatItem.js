@@ -6,7 +6,11 @@ export default function ChatItem({ chat, onPress }) {
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${chat.name}, ${chat.lastMessage}, ${chat.time}`}
+      accessibilityLabel={`${chat.name}, ${chat.lastMessage}, ${chat.time}${
+        chat.unreadCount > 0
+          ? `, ${chat.unreadCount} unread messages`
+          : ''
+      }`}
       onPress={onPress}
       style={styles.container}
     >
@@ -24,9 +28,22 @@ export default function ChatItem({ chat, onPress }) {
             {chat.time}
           </Text>
         </View>
-        <Text numberOfLines={1} style={styles.message}>
-          {chat.lastMessage}
-        </Text>
+        <View style={styles.previewRow}>
+          <Text numberOfLines={1} style={styles.message}>
+            {chat.lastMessage}
+          </Text>
+          {chat.unreadCount > 0 ? (
+            <View
+              accessibilityLabel={`${chat.unreadCount} unread messages`}
+              accessible
+              style={styles.unreadBadge}
+            >
+              <Text style={styles.unreadCount}>
+                {chat.unreadCount > 99 ? '99+' : chat.unreadCount}
+              </Text>
+            </View>
+          ) : null}
+        </View>
       </View>
     </Pressable>
   );
@@ -63,6 +80,26 @@ const styles = StyleSheet.create({
   message: {
     color: colors.secondaryText,
     fontSize: fontSizes.bodySmall,
+    flex: 1,
+  },
+  previewRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+  },
+  unreadBadge: {
+    alignItems: 'center',
+    backgroundColor: colors.primary,
+    borderRadius: 10,
+    justifyContent: 'center',
+    marginLeft: spacing.sm,
+    minWidth: 20,
+    paddingHorizontal: spacing.xs,
+    paddingVertical: 2,
+  },
+  unreadCount: {
+    color: colors.card,
+    fontSize: fontSizes.caption,
+    fontWeight: fontWeights.semibold,
   },
   time: {
     color: colors.secondaryText,
