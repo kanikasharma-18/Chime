@@ -1,11 +1,13 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import ChatScreen from './screens/ChatScreen';
 import ChatsScreen from './screens/ChatsScreen';
 import ProfileScreen from './screens/ProfileScreen';
+import initialChats from './data/chats.json';
 import { colors, fontSizes, fontWeights, spacing } from './theme';
 
 const Stack = createNativeStackNavigator();
@@ -23,18 +25,82 @@ const stackScreenOptions = {
 };
 
 function ChatsStackNavigator() {
+  const [chats, setChats] = useState(initialChats);
+
+  function handleSendMessage(chatId, text) {
+    const trimmedText = text.trim();
+
+    if (!trimmedText) {
+      return;
+    }
+
+    const now = new Date();
+    const timestamp = now.toLocaleTimeString([], {
+      hour: 'numeric',
+      minute: '2-digit',
+    });
+
+    setChats((currentChats) =>
+      currentChats.map((chat) => {
+        if (chat.id !== chatId) {
+          return chat;
+        }
+
+        const newMessage = {
+          id: `${now.getTime()}-${chat.messages.length}`,
+          text: trimmedText,
+          isOwnMessage: true,
+          timestamp,
+        };
+
+        return {
+          ...chat,
+          lastMessage: trimmedText,
+          time: timestamp,
+          messages: [...chat.messages, newMessage],
+        };
+      })
+    );
+  }
+
+  function handleReactionChange(chatId, messageId, reaction) {
+    setChats((currentChats) =>
+      currentChats.map((chat) => {
+        if (chat.id !== chatId) {
+          return chat;
+        }
+
+        return {
+          ...chat,
+          messages: chat.messages.map((message) =>
+            message.id === messageId ? { ...message, reaction } : message
+          ),
+        };
+      })
+    );
+  }
+
   return (
     <Stack.Navigator screenOptions={stackScreenOptions}>
       <Stack.Screen
         name="ChatList"
-        component={ChatsScreen}
         options={{ title: 'Chats' }}
-      />
+      >
+        {(screenProps) => <ChatsScreen {...screenProps} chats={chats} />}
+      </Stack.Screen>
       <Stack.Screen
         name="Chat"
-        component={ChatScreen}
         options={{ title: 'Conversation' }}
-      />
+      >
+        {(screenProps) => (
+          <ChatScreen
+            {...screenProps}
+            chats={chats}
+            onReactionChange={handleReactionChange}
+            onSendMessage={handleSendMessage}
+          />
+        )}
+      </Stack.Screen>
     </Stack.Navigator>
   );
 }
