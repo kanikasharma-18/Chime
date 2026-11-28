@@ -1,4 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import Avatar from './Avatar';
 import { colors, fontSizes, fontWeights, radii, spacing } from '../theme';
 
 export default function ChatItem({ chat, onPress }) {
@@ -9,13 +10,24 @@ export default function ChatItem({ chat, onPress }) {
       onPress={onPress}
       style={styles.container}
     >
+      <Avatar
+        imageSource={chat.imageSource}
+        name={chat.name}
+        size={48}
+      />
       <View style={styles.details}>
-        <Text style={styles.name}>{chat.name}</Text>
+        <View style={styles.topRow}>
+          <Text numberOfLines={1} style={styles.name}>
+            {chat.name}
+          </Text>
+          <Text numberOfLines={1} style={styles.time}>
+            {chat.time}
+          </Text>
+        </View>
         <Text numberOfLines={1} style={styles.message}>
           {chat.lastMessage}
         </Text>
       </View>
-      <Text style={styles.time}>{chat.time}</Text>
     </Pressable>
   );
 }
@@ -34,13 +46,19 @@ const styles = StyleSheet.create({
   },
   details: {
     flex: 1,
-    marginRight: spacing.md,
+    marginLeft: spacing.md,
+  },
+  topRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: spacing.xs,
   },
   name: {
     color: colors.text,
     fontSize: fontSizes.body,
     fontWeight: fontWeights.semibold,
-    marginBottom: spacing.xs,
+    flex: 1,
   },
   message: {
     color: colors.secondaryText,
@@ -50,5 +68,6 @@ const styles = StyleSheet.create({
     color: colors.secondaryText,
     fontSize: fontSizes.caption,
     fontWeight: fontWeights.medium,
+    marginLeft: spacing.sm,
   },
 });
