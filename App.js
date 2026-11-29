@@ -77,9 +77,17 @@ function ChatsStackNavigator({ appResumeCount }) {
                 : message
             ),
           }));
+          const savedChatIds = new Set(restoredChats.map((chat) => chat.id));
+          const missingInitialChats = initialChats.filter(
+            (chat) => !savedChatIds.has(chat.id)
+          );
+          const chatsWithInitialSamples = [
+            ...restoredChats,
+            ...missingInitialChats,
+          ];
 
           if (isMounted) {
-            setChats(restoredChats);
+            setChats(chatsWithInitialSamples);
           }
         }
 
