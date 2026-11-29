@@ -93,8 +93,12 @@ export default function ChatScreen({
           >
             {selectedChat.messages.map((message) => (
               <MessageBubble
+                deliveryStatus={message.deliveryStatus}
                 key={message.id}
                 isOwnMessage={message.isOwnMessage}
+                onRetry={() =>
+                  onSendMessage(selectedChat.id, message.text, message.id)
+                }
                 onReactionChange={(reaction) =>
                   onReactionChange(selectedChat.id, message.id, reaction)
                 }

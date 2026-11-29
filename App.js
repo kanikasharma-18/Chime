@@ -1,7 +1,7 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import ChatScreen from './screens/ChatScreen';
@@ -26,8 +26,9 @@ const stackScreenOptions = {
 
 function ChatsStackNavigator() {
   const [chats, setChats] = useState(initialChats);
+  const nextMessageId = useRef(0);
 
-  function handleSendMessage(chatId, text) {
+  function handleSendMessage(chatId, text, retryMessageId) {
     const trimmedText = text.trim();
 
     if (!trimmedText) {
@@ -39,6 +40,8 @@ function ChatsStackNavigator() {
       hour: 'numeric',
       minute: '2-digit',
     });
+    const messageId =
+      retryMessageId || `${now.getTime()}-${nextMessageId.current++}`;
 
     setChats((currentChats) =>
       currentChats.map((chat) => {
@@ -46,11 +49,28 @@ function ChatsStackNavigator() {
           return chat;
         }
 
+        if (retryMessageId) {
+          return {
+            ...chat,
+            messages: chat.messages.map((message) =>
+              message.id === retryMessageId
+                ? {
+                    ...message,
+                    deliveryStatus: 'sending',
+                    sendAttempts: (message.sendAttempts || 1) + 1,
+                  }
+                : message
+            ),
+          };
+        }
+
         const newMessage = {
-          id: `${now.getTime()}-${chat.messages.length}`,
+          id: messageId,
           text: trimmedText,
           isOwnMessage: true,
           timestamp,
+          deliveryStatus: 'sending',
+          sendAttempts: 1,
         };
 
         return {
@@ -61,6 +81,37 @@ function ChatsStackNavigator() {
         };
       })
     );
+
+    setTimeout(() => {
+      setChats((currentChats) =>
+        currentChats.map((chat) => {
+          if (chat.id !== chatId) {
+            return chat;
+          }
+
+          return {
+            ...chat,
+            messages: chat.messages.map((message) => {
+              if (
+                message.id !== messageId ||
+                message.deliveryStatus !== 'sending'
+              ) {
+                return message;
+              }
+
+              const shouldSimulateFailure =
+                message.text.trim().toLowerCase() === 'fail' &&
+                message.sendAttempts === 1;
+
+              return {
+                ...message,
+                deliveryStatus: shouldSimulateFailure ? 'failed' : 'sent',
+              };
+            }),
+          };
+        })
+      );
+    }, 600);
   }
 
   function handleReactionChange(chatId, messageId, reaction) {
