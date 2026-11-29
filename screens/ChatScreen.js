@@ -1,8 +1,8 @@
-import { useLayoutEffect } from 'react';
-import { useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import {
-  KeyboardAvoidingView,
   Alert,
+  Image,
+  KeyboardAvoidingView,
   Linking,
   Platform,
   Pressable,
@@ -10,6 +10,7 @@ import {
   StyleSheet,
   Text,
   TextInput,
+  useWindowDimensions,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -59,7 +60,9 @@ export default function ChatScreen({
   const selectedChat = chats.find((chat) => chat.id === chatId);
   const [messageText, setMessageText] = useState('');
   const [selectedMedia, setSelectedMedia] = useState(null);
+  const [hasPreviewError, setHasPreviewError] = useState(false);
   const scrollViewRef = useRef(null);
+  const canSendMessage = Boolean(messageText.trim() || selectedMedia);
 
   useLayoutEffect(() => {
     navigation.setOptions({
@@ -72,12 +75,23 @@ export default function ChatScreen({
   function handleSendMessage() {
     const trimmedText = messageText.trim();
 
-    if (!trimmedText) {
+    if (!trimmedText && !selectedMedia) {
       return;
     }
 
-    onSendMessage(chatId, trimmedText);
+    onSendMessage(
+      chatId,
+      trimmedText,
+      selectedMedia ? { media: selectedMedia } : undefined
+    );
     setMessageText('');
+    setSelectedMedia(null);
+    setHasPreviewError(false);
+  }
+
+  function removeSelectedMedia() {
+    setSelectedMedia(null);
+    setHasPreviewError(false);
   }
 
   function showPermissionDeniedAlert(permissionType, permission, retryAction) {
@@ -132,6 +146,7 @@ export default function ChatScreen({
       type: asset.type ?? 'image',
       source,
     });
+    setHasPreviewError(false);
   }
 
   async function chooseImageFromLibrary() {
@@ -230,13 +245,14 @@ export default function ChatScreen({
                         onSendMessage(
                           selectedChat.id,
                           message.text,
-                          message.id
+                          { retryMessageId: message.id }
                         )
                     : undefined
                 }
                 onReactionChange={(reaction) =>
                   onReactionChange(selectedChat.id, message.id, reaction)
                 }
+                media={message.media}
                 reaction={message.reaction}
                 sender={message.sender}
                 text={message.text}
@@ -246,16 +262,35 @@ export default function ChatScreen({
           </ScrollView>
           <View style={styles.composerArea}>
             {selectedMedia ? (
-              <View style={styles.attachmentStatus}>
-                <Text numberOfLines={1} style={styles.attachmentStatusText}>
-                  {selectedMedia.fileName || 'Photo selected'} · local only, not sent
-                </Text>
+              <View style={styles.attachmentPreview}>
+                {selectedMedia.uri && !hasPreviewError ? (
+                  <Image
+                    accessibilityLabel="Selected image preview"
+                    onError={() => setHasPreviewError(true)}
+                    resizeMode="cover"
+                    source={{ uri: selectedMedia.uri }}
+                    style={styles.previewImage}
+                  />
+                ) : (
+                  <View style={styles.previewUnavailable}>
+                    <Text style={styles.previewUnavailableText}>
+                      Preview unavailable
+                    </Text>
+                  </View>
+                )}
+                <View style={styles.previewDetails}>
+                  <Text style={styles.previewTitle}>Selected image</Text>
+                  <Text numberOfLines={1} style={styles.previewFileName}>
+                    {selectedMedia.fileName || 'Photo'}
+                  </Text>
+                  <Text style={styles.previewNote}>Not sent yet</Text>
+                </View>
                 <Pressable
                   accessibilityLabel="Remove selected image"
                   accessibilityRole="button"
-                  onPress={() => setSelectedMedia(null)}
+                  onPress={removeSelectedMedia}
                 >
-                  <Text style={styles.removeAttachmentText}>Remove</Text>
+                  <Text style={styles.removeAttachmentText}>Cancel</Text>
                 </Pressable>
               </View>
             ) : null}
@@ -284,12 +319,12 @@ export default function ChatScreen({
               <Pressable
                 accessibilityLabel="Send message"
                 accessibilityRole="button"
-                accessibilityState={{ disabled: !messageText.trim() }}
-                disabled={!messageText.trim()}
+                accessibilityState={{ disabled: !canSendMessage }}
+                disabled={!canSendMessage}
                 onPress={handleSendMessage}
                 style={[
                   styles.sendButton,
-                  !messageText.trim() && styles.disabledSendButton,
+                  !canSendMessage && styles.disabledSendButton,
                 ]}
               >
                 <Text style={styles.sendIcon}>➤</Text>
@@ -346,18 +381,51 @@ const styles = StyleSheet.create({
     borderTopColor: colors.divider,
     borderTopWidth: StyleSheet.hairlineWidth,
   },
-  attachmentStatus: {
+  attachmentPreview: {
     alignItems: 'center',
     flexDirection: 'row',
     justifyContent: 'space-between',
     paddingHorizontal: spacing.base,
     paddingTop: spacing.sm,
   },
-  attachmentStatusText: {
+  previewImage: {
+    backgroundColor: colors.background,
+    borderRadius: radii.control,
+    height: 76,
+    width: 96,
+  },
+  previewUnavailable: {
+    alignItems: 'center',
+    backgroundColor: colors.background,
+    borderRadius: radii.control,
+    height: 76,
+    justifyContent: 'center',
+    padding: spacing.xs,
+    width: 96,
+  },
+  previewUnavailableText: {
     color: colors.secondaryText,
-    flex: 1,
     fontSize: fontSizes.caption,
-    marginRight: spacing.sm,
+    textAlign: 'center',
+  },
+  previewDetails: {
+    flex: 1,
+    marginHorizontal: spacing.md,
+  },
+  previewTitle: {
+    color: colors.text,
+    fontSize: fontSizes.bodySmall,
+    fontWeight: fontWeights.semibold,
+  },
+  previewFileName: {
+    color: colors.secondaryText,
+    fontSize: fontSizes.caption,
+    marginTop: spacing.xs,
+  },
+  previewNote: {
+    color: colors.secondaryText,
+    fontSize: fontSizes.caption,
+    marginTop: spacing.xs,
   },
   removeAttachmentText: {
     color: colors.primary,

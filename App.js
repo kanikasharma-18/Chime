@@ -122,10 +122,14 @@ function ChatsStackNavigator({ appResumeCount }) {
     );
   }, [chats, isStorageReady]);
 
-  function handleSendMessage(chatId, text, retryMessageId) {
-    const trimmedText = text.trim();
+  function handleSendMessage(chatId, text, options = {}) {
+    const trimmedText = typeof text === 'string' ? text.trim() : '';
+    const media = options.media;
+    const hasMedia =
+      media && typeof media.uri === 'string' && media.uri.trim().length > 0;
+    const retryMessageId = options.retryMessageId;
 
-    if (!trimmedText) {
+    if (!trimmedText && !hasMedia && !retryMessageId) {
       return;
     }
 
@@ -161,6 +165,7 @@ function ChatsStackNavigator({ appResumeCount }) {
         const newMessage = {
           id: messageId,
           text: trimmedText,
+          ...(hasMedia ? { media: { ...media } } : {}),
           isOwnMessage: true,
           timestamp,
           deliveryStatus: 'sending',
@@ -169,7 +174,7 @@ function ChatsStackNavigator({ appResumeCount }) {
 
         return {
           ...chat,
-          lastMessage: trimmedText,
+          lastMessage: hasMedia ? 'Photo' : trimmedText,
           time: timestamp,
           messages: [...chat.messages, newMessage],
         };
