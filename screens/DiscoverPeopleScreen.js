@@ -310,6 +310,8 @@ export default function DiscoverPeopleScreen({
           <FlatList
             contentContainerStyle={styles.listContent}
             data={filteredPeople}
+            keyboardDismissMode="on-drag"
+            keyboardShouldPersistTaps="handled"
             keyExtractor={(person) => person.id}
             ListHeaderComponent={
               <View style={styles.listHeader}>
@@ -328,8 +330,12 @@ export default function DiscoverPeopleScreen({
                     </Text>
                     <Pressable
                       accessibilityRole="button"
+                      hitSlop={8}
                       onPress={refreshPeople}
-                      style={styles.inlineRetryButton}
+                      style={({ pressed }) => [
+                        styles.inlineRetryButton,
+                        pressed && styles.pressedControl,
+                      ]}
                     >
                       <Text style={styles.inlineRetryText}>Retry</Text>
                     </Pressable>
@@ -365,8 +371,9 @@ const styles = StyleSheet.create({
   },
   listContent: {
     flexGrow: 1,
+    paddingBottom: spacing.xl,
     paddingHorizontal: spacing.base,
-    paddingVertical: spacing.md,
+    paddingTop: spacing.xs,
   },
   listContainer: {
     flex: 1,
@@ -400,6 +407,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xs,
   },
+  pressedControl: {
+    opacity: 0.7,
+  },
   inlineRetryText: {
     color: colors.primary,
     fontSize: fontSizes.caption,
@@ -411,7 +421,7 @@ const styles = StyleSheet.create({
     borderRadius: radii.card,
     borderWidth: StyleSheet.hairlineWidth,
     marginBottom: spacing.md,
-    padding: spacing.md,
+    padding: spacing.base,
   },
   personHeader: {
     alignItems: 'center',

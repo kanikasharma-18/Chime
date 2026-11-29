@@ -13,7 +13,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import Avatar from '../components/Avatar';
 import AppButton from '../components/AppButton';
 import {
@@ -33,6 +33,7 @@ const DEFAULT_PROFILE = {
 const DEMO_PHONE_NUMBER = '+1 (555) 013-2048';
 
 export default function ProfileScreen() {
+  const insets = useSafeAreaInsets();
   const [profile, setProfile] = useState(DEFAULT_PROFILE);
   const [draftProfile, setDraftProfile] = useState(DEFAULT_PROFILE);
   const [isLoading, setIsLoading] = useState(true);
@@ -130,7 +131,10 @@ export default function ProfileScreen() {
   return (
     <SafeAreaView edges={['top', 'left', 'right']} style={styles.container}>
       <ScrollView contentContainerStyle={styles.content}>
-        <Text style={styles.heading}>Profile</Text>
+        <View style={styles.header}>
+          <Text style={styles.eyebrow}>YOUR ACCOUNT</Text>
+          <Text style={styles.heading}>Profile</Text>
+        </View>
 
         <View style={styles.identityCard}>
           <View style={styles.avatarFrame}>
@@ -159,11 +163,15 @@ export default function ProfileScreen() {
 
       <Modal
         animationType="slide"
-        onRequestClose={() => setIsEditVisible(false)}
+        onRequestClose={() => {
+          if (!isSaving) {
+            setIsEditVisible(false);
+          }
+        }}
         transparent
         visible={isEditVisible}
       >
-        <SafeAreaView edges={['bottom']} style={styles.modalOverlay}>
+        <View style={styles.modalOverlay}>
           <KeyboardAvoidingView
             behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
             style={styles.modalKeyboard}
@@ -172,7 +180,12 @@ export default function ProfileScreen() {
               contentContainerStyle={styles.modalScrollContent}
               keyboardShouldPersistTaps="handled"
             >
-              <View style={styles.modalCard}>
+              <View
+                style={[
+                  styles.modalCard,
+                  { paddingBottom: spacing.xl + insets.bottom },
+                ]}
+              >
                 <Text style={styles.modalTitle}>Edit profile</Text>
                 <Text style={styles.inputLabel}>Name</Text>
                 <TextInput
@@ -181,6 +194,7 @@ export default function ProfileScreen() {
                     setDraftProfile((current) => ({ ...current, name }))
                   }
                   placeholder="Your name"
+                  placeholderTextColor={colors.secondaryText}
                   style={styles.input}
                   value={draftProfile.name}
                 />
@@ -191,6 +205,7 @@ export default function ProfileScreen() {
                     setDraftProfile((current) => ({ ...current, username }))
                   }
                   placeholder="Your username"
+                  placeholderTextColor={colors.secondaryText}
                   style={styles.input}
                   value={draftProfile.username}
                 />
@@ -201,6 +216,7 @@ export default function ProfileScreen() {
                     setDraftProfile((current) => ({ ...current, bio }))
                   }
                   placeholder="A little about you"
+                  placeholderTextColor={colors.secondaryText}
                   style={[styles.input, styles.bioInput]}
                   textAlignVertical="top"
                   value={draftProfile.bio}
@@ -235,7 +251,7 @@ export default function ProfileScreen() {
               </View>
             </ScrollView>
           </KeyboardAvoidingView>
-        </SafeAreaView>
+        </View>
       </Modal>
     </SafeAreaView>
   );
@@ -247,14 +263,24 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   content: {
-    padding: spacing.base,
     paddingBottom: spacing.xl,
+    paddingHorizontal: spacing.base,
+    paddingTop: spacing.lg,
+  },
+  header: {
+    marginBottom: spacing.lg,
+  },
+  eyebrow: {
+    color: colors.primary,
+    fontSize: fontSizes.caption,
+    fontWeight: fontWeights.semibold,
+    letterSpacing: 1.1,
   },
   heading: {
     color: colors.text,
     fontSize: fontSizes.screenHeading,
     fontWeight: fontWeights.bold,
-    marginBottom: spacing.lg,
+    marginTop: spacing.xs,
   },
   identityCard: {
     alignItems: 'center',
@@ -276,11 +302,13 @@ const styles = StyleSheet.create({
     fontSize: fontSizes.screenHeading,
     fontWeight: fontWeights.bold,
     marginTop: spacing.lg,
+    textAlign: 'center',
   },
   username: {
     color: colors.secondaryText,
     fontSize: fontSizes.body,
     marginTop: spacing.xs,
+    textAlign: 'center',
   },
   editButtonContainer: {
     marginTop: spacing.lg,
@@ -402,7 +430,7 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.sm,
   },
   saveButtonText: {
-    color: colors.card,
+    color: colors.onPrimary,
     fontSize: fontSizes.body,
     fontWeight: fontWeights.semibold,
   },

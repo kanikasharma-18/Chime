@@ -35,7 +35,7 @@ export default function ChatsScreen({ navigation, chats }) {
 
   return (
     <SafeAreaView
-      edges={['top', 'left', 'right', 'bottom']}
+      edges={['top', 'left', 'right']}
       style={styles.container}
     >
       <View style={styles.header}>
