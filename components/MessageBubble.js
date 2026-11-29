@@ -70,7 +70,7 @@ export default function MessageBubble({
               ]}
             >
               {outgoingStatus === 'sending'
-                ? 'Sending'
+                ? 'Sending...'
                 : outgoingStatus === 'failed'
                   ? 'Failed'
                   : 'Sent'}
