@@ -96,8 +96,15 @@ export default function ChatScreen({
                 deliveryStatus={message.deliveryStatus}
                 key={message.id}
                 isOwnMessage={message.isOwnMessage}
-                onRetry={() =>
-                  onSendMessage(selectedChat.id, message.text, message.id)
+                onRetry={
+                  message.deliveryStatus === 'failed'
+                    ? () =>
+                        onSendMessage(
+                          selectedChat.id,
+                          message.text,
+                          message.id
+                        )
+                    : undefined
                 }
                 onReactionChange={(reaction) =>
                   onReactionChange(selectedChat.id, message.id, reaction)
