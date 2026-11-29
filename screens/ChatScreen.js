@@ -244,31 +244,42 @@ export default function ChatScreen({
               scrollViewRef.current?.scrollToEnd({ animated: true })
             }
           >
-            {selectedChat.messages.map((message) => (
-              <MessageBubble
-                deliveryStatus={message.deliveryStatus}
-                key={message.id}
-                isOwnMessage={message.isOwnMessage}
-                onRetry={
-                  message.deliveryStatus === 'failed'
-                    ? () =>
-                        onSendMessage(
-                          selectedChat.id,
-                          message.text,
-                          { retryMessageId: message.id }
-                        )
-                    : undefined
-                }
-                onReactionChange={(reaction) =>
-                  onReactionChange(selectedChat.id, message.id, reaction)
-                }
-                media={message.media}
-                reaction={message.reaction}
-                sender={message.sender}
-                text={message.text}
-                timestamp={message.timestamp}
-              />
-            ))}
+            {selectedChat.messages.length === 0 ? (
+              <View style={styles.emptyConversation}>
+                <Text style={styles.emptyConversationHeading}>
+                  No messages yet
+                </Text>
+                <Text style={styles.emptyConversationHint}>
+                  Say hello to {selectedChat.name}.
+                </Text>
+              </View>
+            ) : (
+              selectedChat.messages.map((message) => (
+                <MessageBubble
+                  deliveryStatus={message.deliveryStatus}
+                  key={message.id}
+                  isOwnMessage={message.isOwnMessage}
+                  onRetry={
+                    message.deliveryStatus === 'failed'
+                      ? () =>
+                          onSendMessage(
+                            selectedChat.id,
+                            message.text,
+                            { retryMessageId: message.id }
+                          )
+                      : undefined
+                  }
+                  onReactionChange={(reaction) =>
+                    onReactionChange(selectedChat.id, message.id, reaction)
+                  }
+                  media={message.media}
+                  reaction={message.reaction}
+                  sender={message.sender}
+                  text={message.text}
+                  timestamp={message.timestamp}
+                />
+              ))
+            )}
           </ScrollView>
           <View style={styles.composerArea}>
             {selectedMedia ? (
@@ -298,7 +309,12 @@ export default function ChatScreen({
                 <Pressable
                   accessibilityLabel="Remove selected image"
                   accessibilityRole="button"
+                  hitSlop={8}
                   onPress={removeSelectedMedia}
+                  style={({ pressed }) => [
+                    styles.removeAttachmentButton,
+                    pressed && styles.pressedControl,
+                  ]}
                 >
                   <Text style={styles.removeAttachmentText}>Cancel</Text>
                 </Pressable>
@@ -309,7 +325,10 @@ export default function ChatScreen({
                 accessibilityLabel="Add photo or take a picture"
                 accessibilityRole="button"
                 onPress={showAttachmentOptions}
-                style={styles.attachmentButton}
+                style={({ pressed }) => [
+                  styles.attachmentButton,
+                  pressed && styles.pressedButton,
+                ]}
               >
                 <Text style={styles.attachmentButtonText}>＋</Text>
               </Pressable>
@@ -332,9 +351,10 @@ export default function ChatScreen({
                 accessibilityState={{ disabled: !canSendMessage }}
                 disabled={!canSendMessage}
                 onPress={handleSendMessage}
-                style={[
+                style={({ pressed }) => [
                   styles.sendButton,
                   !canSendMessage && styles.disabledSendButton,
+                  pressed && canSendMessage && styles.pressedButton,
                 ]}
               >
                 <Text style={styles.sendIcon}>➤</Text>
@@ -403,6 +423,25 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.base,
     paddingTop: spacing.md,
   },
+  emptyConversation: {
+    alignItems: 'center',
+    flex: 1,
+    justifyContent: 'center',
+    paddingHorizontal: spacing.lg,
+  },
+  emptyConversationHeading: {
+    color: colors.text,
+    fontSize: fontSizes.sectionHeading,
+    fontWeight: fontWeights.semibold,
+    textAlign: 'center',
+  },
+  emptyConversationHint: {
+    color: colors.secondaryText,
+    fontSize: fontSizes.bodySmall,
+    lineHeight: 21,
+    marginTop: spacing.sm,
+    textAlign: 'center',
+  },
   composerArea: {
     backgroundColor: colors.card,
     borderTopColor: colors.divider,
@@ -410,10 +449,12 @@ const styles = StyleSheet.create({
   },
   attachmentPreview: {
     alignItems: 'center',
+    borderBottomColor: colors.divider,
+    borderBottomWidth: StyleSheet.hairlineWidth,
     flexDirection: 'row',
     justifyContent: 'space-between',
     paddingHorizontal: spacing.base,
-    paddingTop: spacing.sm,
+    paddingVertical: spacing.sm,
   },
   previewImage: {
     backgroundColor: colors.background,
@@ -454,10 +495,21 @@ const styles = StyleSheet.create({
     fontSize: fontSizes.caption,
     marginTop: spacing.xs,
   },
+  removeAttachmentButton: {
+    paddingHorizontal: spacing.xs,
+    paddingVertical: spacing.xs,
+  },
   removeAttachmentText: {
     color: colors.primary,
     fontSize: fontSizes.caption,
     fontWeight: fontWeights.semibold,
+  },
+  pressedControl: {
+    opacity: 0.7,
+  },
+  pressedButton: {
+    opacity: 0.82,
+    transform: [{ scale: 0.96 }],
   },
   composer: {
     alignItems: 'center',
@@ -506,7 +558,7 @@ const styles = StyleSheet.create({
     opacity: 0.5,
   },
   sendIcon: {
-    color: colors.card,
+    color: colors.onPrimary,
     fontSize: 20,
     fontWeight: fontWeights.bold,
     transform: [{ rotate: '-15deg' }],

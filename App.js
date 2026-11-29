@@ -456,7 +456,7 @@ const styles = StyleSheet.create({
   },
   profileIcon: {
     alignItems: 'center',
-    justifyContent: 'flex-end',
+    justifyContent: 'center',
   },
   profileHead: {
     marginBottom: 2,
