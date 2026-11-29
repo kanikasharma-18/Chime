@@ -2,6 +2,8 @@ import { useLayoutEffect } from 'react';
 import { useRef, useState } from 'react';
 import {
   KeyboardAvoidingView,
+  Alert,
+  Linking,
   Platform,
   Pressable,
   ScrollView,
@@ -11,6 +13,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import * as ImagePicker from 'expo-image-picker';
 import Avatar from '../components/Avatar';
 import MessageBubble from '../components/MessageBubble';
 import {
@@ -55,6 +58,7 @@ export default function ChatScreen({
   const chatId = route.params?.chatId;
   const selectedChat = chats.find((chat) => chat.id === chatId);
   const [messageText, setMessageText] = useState('');
+  const [selectedMedia, setSelectedMedia] = useState(null);
   const scrollViewRef = useRef(null);
 
   useLayoutEffect(() => {
@@ -74,6 +78,130 @@ export default function ChatScreen({
 
     onSendMessage(chatId, trimmedText);
     setMessageText('');
+  }
+
+  function showPermissionDeniedAlert(permissionType, permission, retryAction) {
+    const permissionName =
+      permissionType === 'camera' ? 'camera' : 'photo library';
+    const isRestricted = permission.status === 'restricted';
+    const message = isRestricted
+      ? `Access to the ${permissionName} is restricted on this device. Check the device's privacy settings.`
+      : `Chime needs access to your ${permissionName} to attach an image.`;
+    const buttons = [{ text: 'Cancel', style: 'cancel' }];
+
+    if (permission.canAskAgain) {
+      buttons.push({
+        text: 'Try again',
+        onPress: () => retryAction(),
+      });
+    } else {
+      buttons.push({
+        text: 'Open Settings',
+        onPress: openDeviceSettings,
+      });
+    }
+
+    Alert.alert('Permission needed', message, buttons);
+  }
+
+  async function openDeviceSettings() {
+    try {
+      await Linking.openSettings();
+    } catch (error) {
+      console.error('Unable to open device settings:', error);
+      Alert.alert(
+        'Settings unavailable',
+        'Open your device settings and allow Chime to access this feature.'
+      );
+    }
+  }
+
+  function keepSelectedMedia(asset, source) {
+    if (!asset || typeof asset.uri !== 'string' || !asset.uri) {
+      throw new Error('The image picker returned an invalid image.');
+    }
+
+    setSelectedMedia({
+      uri: asset.uri,
+      assetId: asset.assetId ?? null,
+      fileName: asset.fileName ?? null,
+      fileSize: asset.fileSize ?? null,
+      mimeType: asset.mimeType ?? null,
+      width: asset.width ?? null,
+      height: asset.height ?? null,
+      type: asset.type ?? 'image',
+      source,
+    });
+  }
+
+  async function chooseImageFromLibrary() {
+    try {
+      const permission =
+        await ImagePicker.requestMediaLibraryPermissionsAsync();
+
+      if (!permission.granted) {
+        showPermissionDeniedAlert(
+          'gallery',
+          permission,
+          chooseImageFromLibrary
+        );
+        return;
+      }
+
+      const result = await ImagePicker.launchImageLibraryAsync({
+        mediaTypes: ['images'],
+        allowsMultipleSelection: false,
+        quality: 1,
+      });
+
+      if (result.canceled) {
+        return;
+      }
+
+      keepSelectedMedia(result.assets?.[0], 'gallery');
+    } catch (error) {
+      console.error('Unable to open the photo library:', error);
+      Alert.alert(
+        'Unable to open Photos',
+        'The photo library could not be opened. Check your permissions and try again.'
+      );
+    }
+  }
+
+  async function takePhoto() {
+    try {
+      const permission = await ImagePicker.requestCameraPermissionsAsync();
+
+      if (!permission.granted) {
+        showPermissionDeniedAlert('camera', permission, takePhoto);
+        return;
+      }
+
+      const result = await ImagePicker.launchCameraAsync({
+        mediaTypes: ['images'],
+        quality: 1,
+      });
+
+      if (result.canceled) {
+        return;
+      }
+
+      keepSelectedMedia(result.assets?.[0], 'camera');
+    } catch (error) {
+      console.error('Unable to open the camera:', error);
+      Alert.alert(
+        'Camera unavailable',
+        'The camera could not be opened. The iOS Simulator has no camera; use the photo library there or try on a physical iPhone.'
+      );
+    }
+  }
+
+  function showAttachmentOptions() {
+    Alert.alert('Add an image', 'Choose where to get your image.', [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Photo Library', onPress: chooseImageFromLibrary },
+      { text: 'Take Photo', onPress: takePhoto },
+    ]);
   }
 
   return (
@@ -116,33 +244,57 @@ export default function ChatScreen({
               />
             ))}
           </ScrollView>
-          <View style={styles.composer}>
-            <View style={styles.inputContainer}>
-              <TextInput
-                accessibilityLabel="Type a message"
-                onChangeText={setMessageText}
-                onSubmitEditing={handleSendMessage}
-                placeholder="Type a message..."
-                placeholderTextColor={colors.secondaryText}
-                returnKeyType="send"
-                style={styles.input}
-                submitBehavior="submit"
-                value={messageText}
-              />
+          <View style={styles.composerArea}>
+            {selectedMedia ? (
+              <View style={styles.attachmentStatus}>
+                <Text numberOfLines={1} style={styles.attachmentStatusText}>
+                  {selectedMedia.fileName || 'Photo selected'} · local only, not sent
+                </Text>
+                <Pressable
+                  accessibilityLabel="Remove selected image"
+                  accessibilityRole="button"
+                  onPress={() => setSelectedMedia(null)}
+                >
+                  <Text style={styles.removeAttachmentText}>Remove</Text>
+                </Pressable>
+              </View>
+            ) : null}
+            <View style={styles.composer}>
+              <Pressable
+                accessibilityLabel="Add photo or take a picture"
+                accessibilityRole="button"
+                onPress={showAttachmentOptions}
+                style={styles.attachmentButton}
+              >
+                <Text style={styles.attachmentButtonText}>＋</Text>
+              </Pressable>
+              <View style={styles.inputContainer}>
+                <TextInput
+                  accessibilityLabel="Type a message"
+                  onChangeText={setMessageText}
+                  onSubmitEditing={handleSendMessage}
+                  placeholder="Type a message..."
+                  placeholderTextColor={colors.secondaryText}
+                  returnKeyType="send"
+                  style={styles.input}
+                  submitBehavior="submit"
+                  value={messageText}
+                />
+              </View>
+              <Pressable
+                accessibilityLabel="Send message"
+                accessibilityRole="button"
+                accessibilityState={{ disabled: !messageText.trim() }}
+                disabled={!messageText.trim()}
+                onPress={handleSendMessage}
+                style={[
+                  styles.sendButton,
+                  !messageText.trim() && styles.disabledSendButton,
+                ]}
+              >
+                <Text style={styles.sendIcon}>➤</Text>
+              </Pressable>
             </View>
-            <Pressable
-              accessibilityLabel="Send message"
-              accessibilityRole="button"
-              accessibilityState={{ disabled: !messageText.trim() }}
-              disabled={!messageText.trim()}
-              onPress={handleSendMessage}
-              style={[
-                styles.sendButton,
-                !messageText.trim() && styles.disabledSendButton,
-              ]}
-            >
-              <Text style={styles.sendIcon}>➤</Text>
-            </Pressable>
           </View>
         </KeyboardAvoidingView>
       ) : (
@@ -189,14 +341,49 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.base,
     paddingTop: spacing.md,
   },
-  composer: {
-    alignItems: 'center',
+  composerArea: {
     backgroundColor: colors.card,
     borderTopColor: colors.divider,
     borderTopWidth: StyleSheet.hairlineWidth,
+  },
+  attachmentStatus: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingHorizontal: spacing.base,
+    paddingTop: spacing.sm,
+  },
+  attachmentStatusText: {
+    color: colors.secondaryText,
+    flex: 1,
+    fontSize: fontSizes.caption,
+    marginRight: spacing.sm,
+  },
+  removeAttachmentText: {
+    color: colors.primary,
+    fontSize: fontSizes.caption,
+    fontWeight: fontWeights.semibold,
+  },
+  composer: {
+    alignItems: 'center',
     flexDirection: 'row',
     paddingHorizontal: spacing.base,
     paddingVertical: spacing.sm,
+  },
+  attachmentButton: {
+    alignItems: 'center',
+    backgroundColor: colors.background,
+    borderRadius: radii.control,
+    height: 44,
+    justifyContent: 'center',
+    marginRight: spacing.sm,
+    width: 44,
+  },
+  attachmentButtonText: {
+    color: colors.primary,
+    fontSize: 26,
+    fontWeight: fontWeights.medium,
+    lineHeight: 30,
   },
   inputContainer: {
     backgroundColor: colors.background,
