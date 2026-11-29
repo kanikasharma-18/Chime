@@ -23,6 +23,8 @@ export default function ChatList({ chats, onSelectChat, searchQuery = '' }) {
   return (
     <FlatList
       data={chats}
+      keyboardDismissMode="on-drag"
+      keyboardShouldPersistTaps="handled"
       keyExtractor={(chat) => chat.id}
       renderItem={({ item }) => (
         <ChatItem chat={item} onPress={() => onSelectChat(item.id)} />

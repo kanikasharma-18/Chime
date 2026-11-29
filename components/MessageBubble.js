@@ -87,9 +87,7 @@ export default function MessageBubble({
               />
             ) : (
               <View style={[styles.mediaUnavailable, imageDimensions]}>
-                <Text
-                  style={[styles.text, isOwnMessage && styles.ownMessageText]}
-                >
+                <Text style={styles.mediaUnavailableText}>
                   Photo unavailable
                 </Text>
               </View>
@@ -139,7 +137,9 @@ export default function MessageBubble({
               <Pressable
                 accessibilityLabel="Retry sending message"
                 accessibilityRole="button"
+                hitSlop={8}
                 onPress={onRetry}
+                style={({ pressed }) => [pressed && styles.pressedControl]}
               >
                 <Text style={styles.retryText}>Retry</Text>
               </Pressable>
@@ -166,7 +166,14 @@ export default function MessageBubble({
             pressed && styles.pressedReaction,
           ]}
         >
-          <Text style={styles.reactionText}>{reaction || '＋'}</Text>
+          <Text
+            style={[
+              styles.reactionText,
+              !reaction && styles.addReactionSymbol,
+            ]}
+          >
+            {reaction || '＋'}
+          </Text>
         </Pressable>
         {isReactionPickerVisible ? (
           <View style={styles.reactionPicker}>
@@ -230,6 +237,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: spacing.sm,
   },
+  mediaUnavailableText: {
+    color: colors.secondaryText,
+    fontSize: fontSizes.bodySmall,
+    textAlign: 'center',
+  },
   mediaCaption: {
     marginTop: spacing.sm,
   },
@@ -245,7 +257,7 @@ const styles = StyleSheet.create({
     marginBottom: spacing.xs,
   },
   ownMessageText: {
-    color: colors.card,
+    color: colors.onPrimary,
   },
   reactionArea: {
     alignItems: 'center',
@@ -272,6 +284,9 @@ const styles = StyleSheet.create({
     opacity: 0.75,
     transform: [{ scale: 0.94 }],
   },
+  pressedControl: {
+    opacity: 0.72,
+  },
   reactionPicker: {
     backgroundColor: colors.card,
     borderColor: colors.divider,
@@ -291,6 +306,9 @@ const styles = StyleSheet.create({
   reactionText: {
     fontSize: fontSizes.body,
   },
+  addReactionSymbol: {
+    color: colors.secondaryText,
+  },
   timestamp: {
     alignSelf: 'flex-end',
     color: colors.secondaryText,
@@ -299,7 +317,7 @@ const styles = StyleSheet.create({
     marginTop: spacing.xs,
   },
   ownMessageTimestamp: {
-    color: colors.card,
+    color: colors.onPrimary,
   },
   deliveryStatusRow: {
     alignItems: 'center',
@@ -313,10 +331,10 @@ const styles = StyleSheet.create({
     fontWeight: fontWeights.medium,
   },
   failedDeliveryStatus: {
-    color: '#FECACA',
+    color: colors.failure,
   },
   retryText: {
-    color: colors.card,
+    color: colors.onPrimary,
     fontSize: fontSizes.caption,
     fontWeight: fontWeights.semibold,
     marginLeft: spacing.sm,
