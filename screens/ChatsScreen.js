@@ -1,15 +1,37 @@
+import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import ChatList from '../components/ChatList';
+import SearchBar from '../components/SearchBar';
 import {
   colors,
   fontSizes,
   fontWeights,
-  radii,
   spacing,
 } from '../theme';
 
 export default function ChatsScreen({ navigation, chats }) {
+  const [searchQuery, setSearchQuery] = useState('');
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const filteredChats = chats.filter((chat) => {
+    if (!normalizedQuery) {
+      return true;
+    }
+
+    const matchesName =
+      typeof chat.name === 'string' &&
+      chat.name.toLowerCase().includes(normalizedQuery);
+    const matchesMessage = Array.isArray(chat.messages)
+      ? chat.messages.some(
+          (message) =>
+            typeof message?.text === 'string' &&
+            message.text.toLowerCase().includes(normalizedQuery)
+        )
+      : false;
+
+    return matchesName || matchesMessage;
+  });
+
   return (
     <SafeAreaView edges={['left', 'right', 'bottom']} style={styles.container}>
       <View style={styles.heading}>
@@ -22,20 +44,16 @@ export default function ChatsScreen({ navigation, chats }) {
       >
         <Text style={styles.discoverButtonText}>Discover People</Text>
       </Pressable>
-      <View
+      <SearchBar
         accessibilityLabel="Search conversations"
-        accessible
-        style={styles.searchBar}
-      >
-        <View style={styles.searchIcon}>
-          <View style={styles.searchLens} />
-          <View style={styles.searchHandle} />
-        </View>
-        <Text style={styles.searchPlaceholder}>Search conversations</Text>
-      </View>
+        onChangeText={setSearchQuery}
+        placeholder="Search conversations"
+        value={searchQuery}
+      />
       <ChatList
-        chats={chats}
+        chats={filteredChats}
         onSelectChat={(chatId) => navigation.navigate('Chat', { chatId })}
+        searchQuery={searchQuery}
       />
     </SafeAreaView>
   );
@@ -68,46 +86,5 @@ const styles = StyleSheet.create({
     color: colors.card,
     fontSize: fontSizes.body,
     fontWeight: fontWeights.semibold,
-  },
-  searchBar: {
-    alignItems: 'center',
-    backgroundColor: colors.card,
-    borderColor: colors.divider,
-    borderRadius: radii.control,
-    borderWidth: StyleSheet.hairlineWidth,
-    flexDirection: 'row',
-    marginBottom: spacing.md,
-    marginHorizontal: spacing.base,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-  },
-  searchIcon: {
-    height: 20,
-    marginRight: spacing.sm,
-    position: 'relative',
-    width: 20,
-  },
-  searchLens: {
-    borderColor: colors.secondaryText,
-    borderRadius: 7,
-    borderWidth: 2,
-    height: 13,
-    left: 1,
-    position: 'absolute',
-    top: 1,
-    width: 13,
-  },
-  searchHandle: {
-    backgroundColor: colors.secondaryText,
-    bottom: 1,
-    height: 2,
-    position: 'absolute',
-    right: 0,
-    transform: [{ rotate: '45deg' }],
-    width: 8,
-  },
-  searchPlaceholder: {
-    color: colors.secondaryText,
-    fontSize: fontSizes.bodySmall,
   },
 });

@@ -33,7 +33,7 @@ const stackScreenOptions = {
   contentStyle: { backgroundColor: colors.background },
 };
 
-function ChatsStackNavigator() {
+function ChatsStackNavigator({ appResumeCount }) {
   const [chats, setChats] = useState(initialChats);
   const [isLoading, setIsLoading] = useState(true);
   const [isStorageReady, setIsStorageReady] = useState(false);
@@ -236,9 +236,15 @@ function ChatsStackNavigator() {
       </Stack.Screen>
       <Stack.Screen
         name="DiscoverPeople"
-        component={DiscoverPeopleScreen}
         options={{ title: 'Discover People' }}
-      />
+      >
+        {(screenProps) => (
+          <DiscoverPeopleScreen
+            {...screenProps}
+            appResumeCount={appResumeCount}
+          />
+        )}
+      </Stack.Screen>
     </Stack.Navigator>
   );
 }
@@ -300,10 +306,16 @@ function ProfileTabIcon({ color, size }) {
 
 export default function App() {
   const currentAppState = useRef(AppState.currentState);
+  const [appResumeCount, setAppResumeCount] = useState(0);
 
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (nextAppState) => {
+      const previousAppState = currentAppState.current;
       currentAppState.current = nextAppState;
+
+      if (nextAppState === 'active' && previousAppState !== 'active') {
+        setAppResumeCount((count) => count + 1);
+      }
     });
 
     return () => subscription.remove();
@@ -336,7 +348,14 @@ export default function App() {
               ),
           })}
         >
-          <Tab.Screen name="Chats" component={ChatsStackNavigator} />
+          <Tab.Screen name="Chats">
+            {(screenProps) => (
+              <ChatsStackNavigator
+                {...screenProps}
+                appResumeCount={appResumeCount}
+              />
+            )}
+          </Tab.Screen>
           <Tab.Screen name="Profile" component={ProfileScreen} />
         </Tab.Navigator>
       </NavigationContainer>

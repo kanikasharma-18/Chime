@@ -2,18 +2,24 @@ import { FlatList, StyleSheet, Text, View } from 'react-native';
 import ChatItem from './ChatItem';
 import { colors, fontSizes, fontWeights, spacing } from '../theme';
 
-function EmptyChatsState() {
+function EmptyChatsState({ searchQuery }) {
+  const isSearching = searchQuery.trim().length > 0;
+
   return (
     <View style={styles.emptyState}>
-      <Text style={styles.emptyHeading}>No conversations yet</Text>
+      <Text style={styles.emptyHeading}>
+        {isSearching ? 'No matching conversations' : 'No conversations yet'}
+      </Text>
       <Text style={styles.emptyMessage}>
-        Your conversations will appear here.
+        {isSearching
+          ? 'Try another contact name or message.'
+          : 'Your conversations will appear here.'}
       </Text>
     </View>
   );
 }
 
-export default function ChatList({ chats, onSelectChat }) {
+export default function ChatList({ chats, onSelectChat, searchQuery = '' }) {
   return (
     <FlatList
       data={chats}
@@ -21,7 +27,7 @@ export default function ChatList({ chats, onSelectChat }) {
       renderItem={({ item }) => (
         <ChatItem chat={item} onPress={() => onSelectChat(item.id)} />
       )}
-      ListEmptyComponent={EmptyChatsState}
+      ListEmptyComponent={<EmptyChatsState searchQuery={searchQuery} />}
       contentContainerStyle={
         chats.length === 0 ? styles.emptyList : styles.content
       }

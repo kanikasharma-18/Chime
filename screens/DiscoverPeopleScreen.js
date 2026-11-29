@@ -1,17 +1,72 @@
-import { useCallback, useState } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ActivityIndicator,
   FlatList,
   Pressable,
+  RefreshControl,
   StyleSheet,
   Text,
   View,
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import SearchBar from '../components/SearchBar';
 import { colors, fontSizes, fontWeights, radii, spacing } from '../theme';
 
 const USERS_API_URL = 'https://jsonplaceholder.typicode.com/users';
+const PEOPLE_CACHE_KEY = '@chime/discover-people-cache';
+const CACHE_FRESHNESS_MS = 5 * 60 * 1000;
+
+function normalizePeople(users) {
+  if (!Array.isArray(users)) {
+    throw new Error('Users response was not a list.');
+  }
+
+  return users
+    .filter(
+      (person) =>
+        person && typeof person === 'object' && !Array.isArray(person)
+    )
+    .map((person, index) => ({
+      id:
+        typeof person.id === 'string' || typeof person.id === 'number'
+          ? String(person.id)
+          : `person-${index}`,
+      name:
+        typeof person.name === 'string' ? person.name : 'Name unavailable',
+      username:
+        typeof person.username === 'string'
+          ? person.username
+          : 'Username unavailable',
+      email:
+        typeof person.email === 'string' ? person.email : 'Email unavailable',
+      city:
+        typeof person.address?.city === 'string'
+          ? person.address.city
+          : 'City unavailable',
+    }));
+}
+
+function isCacheFresh(timestamp) {
+  return (
+    Number.isFinite(timestamp) &&
+    Date.now() >= timestamp &&
+    Date.now() - timestamp < CACHE_FRESHNESS_MS
+  );
+}
+
+function formatSyncTime(timestamp) {
+  if (!Number.isFinite(timestamp)) {
+    return 'Not synced yet';
+  }
+
+  const time = new Date(timestamp).toLocaleTimeString([], {
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+  return `Last synced at ${time}`;
+}
 
 function PersonCard({ person }) {
   return (
@@ -24,122 +79,250 @@ function PersonCard({ person }) {
   );
 }
 
-function EmptyPeopleState() {
+function EmptyPeopleState({ hasSearch }) {
   return (
     <View style={styles.emptyState}>
-      <Text style={styles.emptyText}>No people found.</Text>
+      <Text style={styles.emptyText}>
+        {hasSearch ? 'No people match your search.' : 'No people found.'}
+      </Text>
     </View>
   );
 }
 
-export default function DiscoverPeopleScreen() {
+export default function DiscoverPeopleScreen({ appResumeCount }) {
   const [people, setPeople] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
-  const [hasError, setHasError] = useState(false);
-  const [retryCount, setRetryCount] = useState(0);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const [lastSyncedAt, setLastSyncedAt] = useState(null);
+  const [refreshError, setRefreshError] = useState(null);
+  const [searchQuery, setSearchQuery] = useState('');
+  const cacheRef = useRef({ users: [], lastSyncedAt: null });
+  const hasLoadedCacheRef = useRef(false);
+  const isFetchingRef = useRef(false);
+  const isMountedRef = useRef(true);
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const filteredPeople = people.filter(
+    (person) =>
+      !normalizedQuery ||
+      person.name.toLowerCase().includes(normalizedQuery) ||
+      `@${person.username}`.toLowerCase().includes(normalizedQuery) ||
+      person.email.toLowerCase().includes(normalizedQuery)
+  );
+
+  useEffect(() => {
+    isMountedRef.current = true;
+
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
+
+  const loadCachedPeople = useCallback(async () => {
+    if (hasLoadedCacheRef.current) {
+      return;
+    }
+
+    try {
+      const savedCache = await AsyncStorage.getItem(PEOPLE_CACHE_KEY);
+
+      if (savedCache !== null) {
+        const parsedCache = JSON.parse(savedCache);
+
+        if (
+          !parsedCache ||
+          typeof parsedCache !== 'object' ||
+          !Array.isArray(parsedCache.users)
+        ) {
+          throw new Error('Saved people cache has an invalid format.');
+        }
+
+        const cachedPeople = normalizePeople(parsedCache.users);
+        const cachedTimestamp = Number.isFinite(parsedCache.lastSyncedAt)
+          ? parsedCache.lastSyncedAt
+          : null;
+
+        cacheRef.current = {
+          users: parsedCache.users,
+          lastSyncedAt: cachedTimestamp,
+        };
+
+        if (isMountedRef.current) {
+          setPeople(cachedPeople);
+          setLastSyncedAt(cachedTimestamp);
+        }
+      }
+    } catch (error) {
+      console.error('Unable to load cached people:', error);
+      cacheRef.current = { users: [], lastSyncedAt: null };
+    } finally {
+      hasLoadedCacheRef.current = true;
+    }
+  }, []);
+
+  const refreshPeople = useCallback(async () => {
+    if (isFetchingRef.current) {
+      return;
+    }
+
+    isFetchingRef.current = true;
+
+    if (cacheRef.current.users.length === 0) {
+      setIsLoading(true);
+    }
+
+    setIsRefreshing(true);
+    setRefreshError(null);
+
+    try {
+      const response = await fetch(USERS_API_URL);
+
+      if (!response.ok) {
+        throw new Error(
+          `Users request failed with status ${response.status}`
+        );
+      }
+
+      const responseData = await response.json();
+      const fetchedPeople = normalizePeople(responseData);
+      const syncedAt = Date.now();
+
+      cacheRef.current = {
+        users: responseData,
+        lastSyncedAt: syncedAt,
+      };
+
+      if (isMountedRef.current) {
+        setPeople(fetchedPeople);
+        setLastSyncedAt(syncedAt);
+      }
+
+      try {
+        await AsyncStorage.setItem(
+          PEOPLE_CACHE_KEY,
+          JSON.stringify({ users: responseData, lastSyncedAt: syncedAt })
+        );
+      } catch (error) {
+        console.error('Unable to save cached people:', error);
+      }
+    } catch (error) {
+      console.error('Unable to refresh Discover People:', error);
+      if (isMountedRef.current) {
+        setRefreshError('Could not refresh people.');
+      }
+    } finally {
+      isFetchingRef.current = false;
+      if (isMountedRef.current) {
+        setIsRefreshing(false);
+        setIsLoading(false);
+      }
+    }
+  }, []);
 
   useFocusEffect(
     useCallback(() => {
       let isScreenFocused = true;
 
-      async function loadPeople() {
-        setIsLoading(true);
-        setHasError(false);
-
+      async function syncPeopleIfNeeded() {
         try {
-          const response = await fetch(USERS_API_URL);
+          await loadCachedPeople();
 
-          if (!response.ok) {
-            throw new Error(
-              `Users request failed with status ${response.status}`
-            );
+          if (!isScreenFocused) {
+            return;
           }
 
-          const responseData = await response.json();
-
-          if (!Array.isArray(responseData)) {
-            throw new Error('Users response was not a list.');
-          }
-
-          const fetchedPeople = responseData
-            .filter(
-              (person) =>
-                person && typeof person === 'object' && !Array.isArray(person)
-            )
-            .map((person, index) => ({
-              id:
-                typeof person.id === 'string' || typeof person.id === 'number'
-                  ? String(person.id)
-                  : `person-${index}`,
-              name:
-                typeof person.name === 'string'
-                  ? person.name
-                  : 'Name unavailable',
-              username:
-                typeof person.username === 'string'
-                  ? person.username
-                  : 'Username unavailable',
-              email:
-                typeof person.email === 'string'
-                  ? person.email
-                  : 'Email unavailable',
-              city:
-                typeof person.address?.city === 'string'
-                  ? person.address.city
-                  : 'City unavailable',
-            }));
-
-          if (isScreenFocused) {
-            setPeople(fetchedPeople);
-          }
-        } catch (error) {
-          console.error('Unable to fetch Discover People:', error);
-          if (isScreenFocused) {
-            setHasError(true);
+          if (!isCacheFresh(cacheRef.current.lastSyncedAt)) {
+            if (cacheRef.current.users.length === 0) {
+              setIsLoading(true);
+            }
+            await refreshPeople();
           }
         } finally {
-          if (isScreenFocused) {
+          if (isScreenFocused && isMountedRef.current) {
             setIsLoading(false);
           }
         }
       }
 
-      loadPeople();
+      syncPeopleIfNeeded();
 
       return () => {
         isScreenFocused = false;
       };
-    }, [retryCount])
+    }, [appResumeCount, loadCachedPeople, refreshPeople])
   );
 
   return (
     <SafeAreaView edges={['left', 'right']} style={styles.container}>
-      {isLoading ? (
+      {isLoading && people.length === 0 ? (
         <View style={styles.stateContainer}>
           <ActivityIndicator color={colors.primary} size="large" />
           <Text style={styles.stateText}>Loading people...</Text>
         </View>
-      ) : hasError ? (
+      ) : refreshError && people.length === 0 ? (
         <View style={styles.stateContainer}>
           <Text style={styles.errorText}>
             Could not load people. Check your connection and try again.
           </Text>
           <Pressable
             accessibilityRole="button"
-            onPress={() => setRetryCount((count) => count + 1)}
+            onPress={refreshPeople}
             style={styles.retryButton}
           >
             <Text style={styles.retryButtonText}>Retry</Text>
           </Pressable>
         </View>
       ) : (
-        <FlatList
-          contentContainerStyle={styles.listContent}
-          data={people}
-          keyExtractor={(person) => person.id}
-          ListEmptyComponent={EmptyPeopleState}
-          renderItem={({ item }) => <PersonCard person={item} />}
-        />
+        <View style={styles.listContainer}>
+          <SearchBar
+            accessibilityLabel="Search people"
+            onChangeText={setSearchQuery}
+            placeholder="Search people"
+            value={searchQuery}
+          />
+          <FlatList
+            contentContainerStyle={styles.listContent}
+            data={filteredPeople}
+            keyExtractor={(person) => person.id}
+            ListHeaderComponent={
+              <View style={styles.listHeader}>
+                <Text style={styles.lastSyncedText}>
+                  {formatSyncTime(lastSyncedAt)}
+                </Text>
+                {isRefreshing ? (
+                  <Text style={styles.refreshingText}>
+                    Refreshing people...
+                  </Text>
+                ) : null}
+                {refreshError ? (
+                  <View style={styles.refreshErrorRow}>
+                    <Text style={styles.refreshErrorText}>
+                      Refresh failed. Showing saved data.
+                    </Text>
+                    <Pressable
+                      accessibilityRole="button"
+                      onPress={refreshPeople}
+                      style={styles.inlineRetryButton}
+                    >
+                      <Text style={styles.inlineRetryText}>Retry</Text>
+                    </Pressable>
+                  </View>
+                ) : null}
+              </View>
+            }
+            ListEmptyComponent={
+              <EmptyPeopleState hasSearch={normalizedQuery.length > 0} />
+            }
+            refreshControl={
+              <RefreshControl
+                onRefresh={refreshPeople}
+                refreshing={isRefreshing}
+                tintColor={colors.primary}
+                colors={[colors.primary]}
+              />
+            }
+            renderItem={({ item }) => <PersonCard person={item} />}
+          />
+        </View>
       )}
     </SafeAreaView>
   );
@@ -154,6 +337,43 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     paddingHorizontal: spacing.base,
     paddingVertical: spacing.md,
+  },
+  listContainer: {
+    flex: 1,
+  },
+  listHeader: {
+    marginBottom: spacing.sm,
+  },
+  lastSyncedText: {
+    color: colors.secondaryText,
+    fontSize: fontSizes.caption,
+    marginBottom: spacing.xs,
+  },
+  refreshingText: {
+    color: colors.primary,
+    fontSize: fontSizes.caption,
+    marginBottom: spacing.xs,
+  },
+  refreshErrorRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: spacing.sm,
+  },
+  refreshErrorText: {
+    color: colors.secondaryText,
+    flex: 1,
+    fontSize: fontSizes.caption,
+    marginRight: spacing.sm,
+  },
+  inlineRetryButton: {
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xs,
+  },
+  inlineRetryText: {
+    color: colors.primary,
+    fontSize: fontSizes.caption,
+    fontWeight: fontWeights.semibold,
   },
   personCard: {
     backgroundColor: colors.card,
