@@ -1,8 +1,9 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import ChatScreen from './screens/ChatScreen';
 import ChatsScreen from './screens/ChatsScreen';
@@ -12,6 +13,7 @@ import { colors, fontSizes, fontWeights, spacing } from './theme';
 
 const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
+const CHAT_STORAGE_KEY = '@chime/chats';
 
 const stackScreenOptions = {
   headerStyle: { backgroundColor: colors.background },
@@ -26,7 +28,71 @@ const stackScreenOptions = {
 
 function ChatsStackNavigator() {
   const [chats, setChats] = useState(initialChats);
+  const [isLoading, setIsLoading] = useState(true);
+  const [isStorageReady, setIsStorageReady] = useState(false);
   const nextMessageId = useRef(0);
+
+  useEffect(() => {
+    let isMounted = true;
+
+    async function loadChats() {
+      try {
+        const savedChats = await AsyncStorage.getItem(CHAT_STORAGE_KEY);
+
+        if (savedChats !== null) {
+          const parsedChats = JSON.parse(savedChats);
+
+          if (
+            !Array.isArray(parsedChats) ||
+            parsedChats.some((chat) => !chat || !Array.isArray(chat.messages))
+          ) {
+            throw new Error('Saved chat data has an invalid format.');
+          }
+
+          const restoredChats = parsedChats.map((chat) => ({
+            ...chat,
+            messages: chat.messages.map((message) =>
+              message.deliveryStatus === 'sending'
+                ? { ...message, deliveryStatus: 'failed' }
+                : message
+            ),
+          }));
+
+          if (isMounted) {
+            setChats(restoredChats);
+          }
+        }
+
+        if (isMounted) {
+          setIsStorageReady(true);
+        }
+      } catch (error) {
+        console.error('Unable to load chats from local storage:', error);
+      } finally {
+        if (isMounted) {
+          setIsLoading(false);
+        }
+      }
+    }
+
+    loadChats();
+
+    return () => {
+      isMounted = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!isStorageReady) {
+      return;
+    }
+
+    AsyncStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(chats)).catch(
+      (error) => {
+        console.error('Unable to save chats to local storage:', error);
+      }
+    );
+  }, [chats, isStorageReady]);
 
   function handleSendMessage(chatId, text, retryMessageId) {
     const trimmedText = text.trim();
@@ -128,6 +194,15 @@ function ChatsStackNavigator() {
           ),
         };
       })
+    );
+  }
+
+  if (isLoading) {
+    return (
+      <View style={styles.loadingContainer}>
+        <ActivityIndicator color={colors.primary} size="large" />
+        <Text style={styles.loadingText}>Loading chats...</Text>
+      </View>
     );
   }
 
@@ -248,6 +323,17 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
+  loadingContainer: {
+    alignItems: 'center',
+    backgroundColor: colors.background,
+    flex: 1,
+    justifyContent: 'center',
+  },
+  loadingText: {
+    color: colors.secondaryText,
+    fontSize: fontSizes.body,
+    marginTop: spacing.sm,
+  },
   icon: {
     alignItems: 'center',
     justifyContent: 'center',
