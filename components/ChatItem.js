@@ -3,14 +3,14 @@ import Avatar from './Avatar';
 import { colors, fontSizes, fontWeights, radii, spacing } from '../theme';
 
 export default function ChatItem({ chat, onPress }) {
+  const lastMessage = chat.lastMessage || 'No messages yet';
+
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${chat.name}, ${chat.lastMessage}, ${chat.time}${
-        chat.unreadCount > 0
-          ? `, ${chat.unreadCount} unread messages`
-          : ''
-      }`}
+      accessibilityLabel={`${chat.name}, ${lastMessage}${
+        chat.time ? `, ${chat.time}` : ''
+      }${chat.unreadCount > 0 ? `, ${chat.unreadCount} unread messages` : ''}`}
       onPress={onPress}
       style={styles.container}
     >
@@ -30,7 +30,7 @@ export default function ChatItem({ chat, onPress }) {
         </View>
         <View style={styles.previewRow}>
           <Text numberOfLines={1} style={styles.message}>
-            {chat.lastMessage}
+            {lastMessage}
           </Text>
           {chat.unreadCount > 0 ? (
             <View
