@@ -1,5 +1,12 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import {
+  Image,
+  Pressable,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import {
   colors,
   fontSizes,
@@ -15,15 +22,35 @@ export default function MessageBubble({
   isOwnMessage,
   timestamp,
   sender,
+  media,
   reaction,
   deliveryStatus,
   onRetry,
   onReactionChange,
 }) {
   const [isReactionPickerVisible, setIsReactionPickerVisible] = useState(false);
+  const [hasImageError, setHasImageError] = useState(false);
+  const { width: windowWidth } = useWindowDimensions();
   const outgoingStatus = isOwnMessage
     ? deliveryStatus || 'sent'
     : null;
+  const imageUri =
+    typeof media?.uri === 'string' && media.uri.trim() ? media.uri : null;
+  const aspectRatio =
+    typeof media?.width === 'number' &&
+    Number.isFinite(media.width) &&
+    media.width > 0 &&
+    typeof media?.height === 'number' &&
+    Number.isFinite(media.height) &&
+    media.height > 0
+      ? media.width / media.height
+      : 1;
+  const maxImageWidth = Math.min(windowWidth * 0.6, 240);
+  const maxImageHeight = 220;
+  const imageDimensions = {
+    width: Math.min(maxImageWidth, maxImageHeight * aspectRatio),
+    height: Math.min(maxImageHeight, maxImageWidth / aspectRatio),
+  };
 
   function handleReactionPress(selectedReaction) {
     onReactionChange?.(
@@ -48,9 +75,42 @@ export default function MessageBubble({
         {sender && !isOwnMessage ? (
           <Text style={styles.sender}>{sender}</Text>
         ) : null}
-        <Text style={[styles.text, isOwnMessage && styles.ownMessageText]}>
-          {text}
-        </Text>
+        {media ? (
+          <>
+            {imageUri && !hasImageError ? (
+              <Image
+                accessibilityLabel={media.fileName || 'Photo message'}
+                onError={() => setHasImageError(true)}
+                resizeMode="cover"
+                source={{ uri: imageUri }}
+                style={[styles.mediaImage, imageDimensions]}
+              />
+            ) : (
+              <View style={[styles.mediaUnavailable, imageDimensions]}>
+                <Text
+                  style={[styles.text, isOwnMessage && styles.ownMessageText]}
+                >
+                  Photo unavailable
+                </Text>
+              </View>
+            )}
+            {text ? (
+              <Text
+                style={[
+                  styles.text,
+                  isOwnMessage && styles.ownMessageText,
+                  styles.mediaCaption,
+                ]}
+              >
+                {text}
+              </Text>
+            ) : null}
+          </>
+        ) : (
+          <Text style={[styles.text, isOwnMessage && styles.ownMessageText]}>
+            {text}
+          </Text>
+        )}
         {timestamp ? (
           <Text
             style={[
@@ -153,6 +213,21 @@ const styles = StyleSheet.create({
     borderColor: colors.divider,
     borderWidth: StyleSheet.hairlineWidth,
     alignSelf: 'flex-start',
+  },
+  mediaImage: {
+    borderRadius: radii.control,
+  },
+  mediaUnavailable: {
+    alignItems: 'center',
+    backgroundColor: colors.background,
+    borderColor: colors.divider,
+    borderRadius: radii.control,
+    borderWidth: StyleSheet.hairlineWidth,
+    justifyContent: 'center',
+    padding: spacing.sm,
+  },
+  mediaCaption: {
+    marginTop: spacing.sm,
   },
   text: {
     color: colors.text,

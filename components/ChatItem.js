@@ -3,7 +3,11 @@ import Avatar from './Avatar';
 import { colors, fontSizes, fontWeights, radii, spacing } from '../theme';
 
 export default function ChatItem({ chat, onPress }) {
-  const lastMessage = chat.lastMessage || 'No messages yet';
+  const latestMessage = Array.isArray(chat.messages)
+    ? chat.messages[chat.messages.length - 1]
+    : null;
+  const lastMessage =
+    chat.lastMessage || (latestMessage?.media ? 'Photo' : 'No messages yet');
 
   return (
     <Pressable
