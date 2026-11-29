@@ -68,13 +68,21 @@ function formatSyncTime(timestamp) {
   return `Last synced at ${time}`;
 }
 
-function PersonCard({ person }) {
+function PersonCard({ person, onStartChat }) {
   return (
     <View style={styles.personCard}>
       <Text style={styles.personName}>{person.name}</Text>
       <Text style={styles.personDetail}>@{person.username}</Text>
       <Text style={styles.personDetail}>{person.email}</Text>
       <Text style={styles.personCity}>{person.city}</Text>
+      <Pressable
+        accessibilityLabel={`Start chat with ${person.name}`}
+        accessibilityRole="button"
+        onPress={() => onStartChat(person)}
+        style={styles.startChatButton}
+      >
+        <Text style={styles.startChatButtonText}>Start Chat</Text>
+      </Pressable>
     </View>
   );
 }
@@ -89,7 +97,10 @@ function EmptyPeopleState({ hasSearch }) {
   );
 }
 
-export default function DiscoverPeopleScreen({ appResumeCount }) {
+export default function DiscoverPeopleScreen({
+  appResumeCount,
+  onStartChat,
+}) {
   const [people, setPeople] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -320,7 +331,9 @@ export default function DiscoverPeopleScreen({ appResumeCount }) {
                 colors={[colors.primary]}
               />
             }
-            renderItem={({ item }) => <PersonCard person={item} />}
+            renderItem={({ item }) => (
+              <PersonCard person={item} onStartChat={onStartChat} />
+            )}
           />
         </View>
       )}
@@ -398,6 +411,18 @@ const styles = StyleSheet.create({
     color: colors.text,
     fontSize: fontSizes.bodySmall,
     marginTop: spacing.xs,
+  },
+  startChatButton: {
+    alignItems: 'center',
+    backgroundColor: colors.primary,
+    borderRadius: radii.control,
+    marginTop: spacing.md,
+    paddingVertical: spacing.sm,
+  },
+  startChatButtonText: {
+    color: colors.card,
+    fontSize: fontSizes.bodySmall,
+    fontWeight: fontWeights.semibold,
   },
   stateContainer: {
     alignItems: 'center',

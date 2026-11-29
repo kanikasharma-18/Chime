@@ -22,6 +22,19 @@ const Stack = createNativeStackNavigator();
 const Tab = createBottomTabNavigator();
 const CHAT_STORAGE_KEY = '@chime/chats';
 
+function isConversationForPerson(chat, person) {
+  const remoteUserId = String(person.id);
+
+  if (chat.remoteUserId !== undefined && chat.remoteUserId !== null) {
+    return String(chat.remoteUserId) === remoteUserId;
+  }
+
+  return (
+    typeof chat.name === 'string' &&
+    chat.name.trim().toLowerCase() === person.name.trim().toLowerCase()
+  );
+}
+
 const stackScreenOptions = {
   headerStyle: { backgroundColor: colors.background },
   headerTintColor: colors.text,
@@ -204,6 +217,38 @@ function ChatsStackNavigator({ appResumeCount }) {
     );
   }
 
+  function handleStartChat(person, navigation) {
+    const existingChat = chats.find((chat) =>
+      isConversationForPerson(chat, person)
+    );
+
+    if (existingChat) {
+      navigation.push('Chat', { chatId: existingChat.id });
+      return;
+    }
+
+    const remoteUserId = String(person.id);
+    const newChat = {
+      id: `person-${remoteUserId}`,
+      remoteUserId,
+      name: person.name,
+      lastMessage: '',
+      time: '',
+      unreadCount: 0,
+      messages: [],
+    };
+
+    setChats((currentChats) => {
+      if (currentChats.some((chat) => isConversationForPerson(chat, person))) {
+        return currentChats;
+      }
+
+      return [newChat, ...currentChats];
+    });
+
+    navigation.push('Chat', { chatId: newChat.id });
+  }
+
   if (isLoading) {
     return (
       <View style={styles.loadingContainer}>
@@ -242,6 +287,9 @@ function ChatsStackNavigator({ appResumeCount }) {
           <DiscoverPeopleScreen
             {...screenProps}
             appResumeCount={appResumeCount}
+            onStartChat={(person) =>
+              handleStartChat(person, screenProps.navigation)
+            }
           />
         )}
       </Stack.Screen>
