@@ -9,6 +9,10 @@ export default function Avatar({ name = '', imageSource, size = 48 }) {
       .map((part) => part.charAt(0))
       .join('')
       .toUpperCase() || '?';
+  const paletteIndex =
+    [...initials].reduce((total, letter) => total + letter.charCodeAt(0), 0) %
+    colors.avatarPalette.length;
+  const avatarColors = colors.avatarPalette[paletteIndex];
   const avatarSize = {
     width: size,
     height: size,
@@ -16,7 +20,13 @@ export default function Avatar({ name = '', imageSource, size = 48 }) {
   };
 
   return (
-    <View style={[styles.container, avatarSize]}>
+    <View
+      style={[
+        styles.container,
+        avatarSize,
+        { backgroundColor: avatarColors.background },
+      ]}
+    >
       {imageSource ? (
         <Image
           accessibilityLabel={`${name} profile image`}
@@ -25,7 +35,15 @@ export default function Avatar({ name = '', imageSource, size = 48 }) {
           style={styles.image}
         />
       ) : (
-        <Text style={[styles.initials, { fontSize: size * 0.38 }]}>
+        <Text
+          style={[
+            styles.initials,
+            {
+              color: avatarColors.foreground,
+              fontSize: size * 0.38,
+            },
+          ]}
+        >
           {initials}
         </Text>
       )}
@@ -36,7 +54,6 @@ export default function Avatar({ name = '', imageSource, size = 48 }) {
 const styles = StyleSheet.create({
   container: {
     alignItems: 'center',
-    backgroundColor: colors.primary,
     justifyContent: 'center',
     overflow: 'hidden',
   },

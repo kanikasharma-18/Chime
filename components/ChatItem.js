@@ -16,7 +16,10 @@ export default function ChatItem({ chat, onPress }) {
         chat.time ? `, ${chat.time}` : ''
       }${chat.unreadCount > 0 ? `, ${chat.unreadCount} unread messages` : ''}`}
       onPress={onPress}
-      style={styles.container}
+      style={({ pressed }) => [
+        styles.container,
+        pressed && styles.pressedContainer,
+      ]}
     >
       <Avatar
         imageSource={chat.imageSource}
@@ -33,7 +36,13 @@ export default function ChatItem({ chat, onPress }) {
           </Text>
         </View>
         <View style={styles.previewRow}>
-          <Text numberOfLines={1} style={styles.message}>
+          <Text
+            numberOfLines={1}
+            style={[
+              styles.message,
+              chat.unreadCount > 0 && styles.unreadMessage,
+            ]}
+          >
             {lastMessage}
           </Text>
           {chat.unreadCount > 0 ? (
@@ -65,6 +74,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.base,
     paddingVertical: spacing.md,
   },
+  pressedContainer: {
+    backgroundColor: colors.surfaceMuted,
+    opacity: 0.9,
+  },
   details: {
     flex: 1,
     marginLeft: spacing.md,
@@ -85,6 +98,10 @@ const styles = StyleSheet.create({
     color: colors.secondaryText,
     fontSize: fontSizes.bodySmall,
     flex: 1,
+  },
+  unreadMessage: {
+    color: colors.text,
+    fontWeight: fontWeights.medium,
   },
   previewRow: {
     alignItems: 'center',

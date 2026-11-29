@@ -1,5 +1,6 @@
+import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
-import { colors, fontSizes, spacing, radii } from '../theme';
+import { colors, fontSizes, radii, spacing } from '../theme';
 
 export default function SearchBar({
   accessibilityLabel,
@@ -7,8 +8,10 @@ export default function SearchBar({
   placeholder,
   value,
 }) {
+  const [isFocused, setIsFocused] = useState(false);
+
   return (
-    <View style={styles.searchBar}>
+    <View style={[styles.searchBar, isFocused && styles.searchBarFocused]}>
       <View style={styles.searchIcon}>
         <View style={styles.searchLens} />
         <View style={styles.searchHandle} />
@@ -16,7 +19,9 @@ export default function SearchBar({
       <TextInput
         accessibilityLabel={accessibilityLabel}
         autoCapitalize="none"
+        onBlur={() => setIsFocused(false)}
         onChangeText={onChangeText}
+        onFocus={() => setIsFocused(true)}
         placeholder={placeholder}
         placeholderTextColor={colors.secondaryText}
         returnKeyType="search"
@@ -31,7 +36,7 @@ export default function SearchBar({
           onPress={() => onChangeText('')}
           style={styles.clearButton}
         >
-          <Text style={styles.clearText}>Clear</Text>
+          <Text style={styles.clearText}>×</Text>
         </Pressable>
       ) : null}
     </View>
@@ -48,8 +53,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     marginBottom: spacing.md,
     marginHorizontal: spacing.base,
+    minHeight: 48,
     paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
+    paddingVertical: spacing.xs,
+  },
+  searchBarFocused: {
+    borderColor: colors.primary,
   },
   searchIcon: {
     height: 20,
@@ -84,11 +93,17 @@ const styles = StyleSheet.create({
     paddingVertical: spacing.xs,
   },
   clearButton: {
+    alignItems: 'center',
+    backgroundColor: colors.surfaceMuted,
+    borderRadius: radii.control,
+    height: 28,
+    justifyContent: 'center',
     marginLeft: spacing.sm,
-    paddingVertical: spacing.xs,
+    width: 28,
   },
   clearText: {
-    color: colors.primary,
-    fontSize: fontSizes.caption,
+    color: colors.secondaryText,
+    fontSize: 20,
+    lineHeight: 22,
   },
 });

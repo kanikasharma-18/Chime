@@ -36,7 +36,7 @@ function isConversationForPerson(chat, person) {
 }
 
 const stackScreenOptions = {
-  headerStyle: { backgroundColor: colors.background },
+  headerStyle: { backgroundColor: colors.card },
   headerTintColor: colors.text,
   headerTitleStyle: {
     fontSize: fontSizes.sectionHeading,
@@ -275,7 +275,7 @@ function ChatsStackNavigator({ appResumeCount }) {
     <Stack.Navigator screenOptions={stackScreenOptions}>
       <Stack.Screen
         name="ChatList"
-        options={{ title: 'Chats' }}
+        options={{ headerShown: false }}
       >
         {(screenProps) => <ChatsScreen {...screenProps} chats={chats} />}
       </Stack.Screen>
@@ -399,7 +399,7 @@ export default function App() {
               backgroundColor: colors.card,
               borderTopColor: colors.divider,
               borderTopWidth: StyleSheet.hairlineWidth,
-              paddingTop: spacing.xs,
+              paddingTop: spacing.sm,
             },
             tabBarIcon: ({ color, size }) =>
               route.name === 'Chats' ? (

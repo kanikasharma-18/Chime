@@ -160,9 +160,10 @@ export default function MessageBubble({
           onPress={() =>
             setIsReactionPickerVisible(!isReactionPickerVisible)
           }
-          style={[
+          style={({ pressed }) => [
             styles.reactionButton,
             reaction && styles.selectedReaction,
+            pressed && styles.pressedReaction,
           ]}
         >
           <Text style={styles.reactionText}>{reaction || '＋'}</Text>
@@ -175,7 +176,10 @@ export default function MessageBubble({
                 accessibilityRole="button"
                 key={availableReaction}
                 onPress={() => handleReactionPress(availableReaction)}
-                style={styles.reactionOption}
+                style={({ pressed }) => [
+                  styles.reactionOption,
+                  pressed && styles.pressedReaction,
+                ]}
               >
                 <Text style={styles.reactionText}>{availableReaction}</Text>
               </Pressable>
@@ -190,7 +194,7 @@ export default function MessageBubble({
 const styles = StyleSheet.create({
   messageRow: {
     alignItems: 'flex-start',
-    marginVertical: spacing.xs,
+    marginVertical: spacing.sm,
   },
   ownMessageRow: {
     alignItems: 'flex-end',
@@ -253,7 +257,7 @@ const styles = StyleSheet.create({
   },
   reactionButton: {
     alignItems: 'center',
-    backgroundColor: colors.card,
+    backgroundColor: colors.surfaceMuted,
     borderColor: colors.divider,
     borderRadius: radii.control,
     borderWidth: StyleSheet.hairlineWidth,
@@ -263,6 +267,10 @@ const styles = StyleSheet.create({
   },
   selectedReaction: {
     borderColor: colors.primary,
+  },
+  pressedReaction: {
+    opacity: 0.75,
+    transform: [{ scale: 0.94 }],
   },
   reactionPicker: {
     backgroundColor: colors.card,

@@ -15,6 +15,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Avatar from '../components/Avatar';
+import AppButton from '../components/AppButton';
 import {
   colors,
   fontSizes,
@@ -132,27 +133,25 @@ export default function ProfileScreen() {
         <Text style={styles.heading}>Profile</Text>
 
         <View style={styles.identityCard}>
-          <Avatar name={profile.name} size={112} />
+          <View style={styles.avatarFrame}>
+            <Avatar name={profile.name} size={108} />
+          </View>
           <Text style={styles.name}>{profile.name}</Text>
           <Text style={styles.username}>@{profile.username}</Text>
-          <Pressable
-            accessibilityRole="button"
-            onPress={openEditor}
-            style={styles.editButton}
-          >
-            <Text style={styles.editButtonText}>Edit profile</Text>
-          </Pressable>
+          <View style={styles.editButtonContainer}>
+            <AppButton onPress={openEditor} title="Edit profile" />
+          </View>
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>About</Text>
+          <Text style={styles.sectionTitle}>ABOUT</Text>
           <Text style={styles.sectionValue}>
             {profile.bio || 'No bio added yet.'}
           </Text>
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Phone number</Text>
+          <Text style={styles.sectionTitle}>PHONE NUMBER</Text>
           <Text style={styles.sectionValue}>{DEMO_PHONE_NUMBER}</Text>
           <Text style={styles.helperText}>Demo contact information</Text>
         </View>
@@ -164,65 +163,79 @@ export default function ProfileScreen() {
         transparent
         visible={isEditVisible}
       >
-        <KeyboardAvoidingView
-          behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-          style={styles.modalOverlay}
-        >
-          <View style={styles.modalCard}>
-            <Text style={styles.modalTitle}>Edit profile</Text>
-            <Text style={styles.inputLabel}>Name</Text>
-            <TextInput
-              autoCapitalize="words"
-              onChangeText={(name) =>
-                setDraftProfile((current) => ({ ...current, name }))
-              }
-              placeholder="Your name"
-              style={styles.input}
-              value={draftProfile.name}
-            />
-            <Text style={styles.inputLabel}>Username</Text>
-            <TextInput
-              autoCapitalize="none"
-              onChangeText={(username) =>
-                setDraftProfile((current) => ({ ...current, username }))
-              }
-              placeholder="Your username"
-              style={styles.input}
-              value={draftProfile.username}
-            />
-            <Text style={styles.inputLabel}>About</Text>
-            <TextInput
-              multiline
-              onChangeText={(bio) =>
-                setDraftProfile((current) => ({ ...current, bio }))
-              }
-              placeholder="A little about you"
-              style={[styles.input, styles.bioInput]}
-              textAlignVertical="top"
-              value={draftProfile.bio}
-            />
-            <View style={styles.modalActions}>
-              <Pressable
-                accessibilityRole="button"
-                disabled={isSaving}
-                onPress={() => setIsEditVisible(false)}
-                style={styles.cancelButton}
-              >
-                <Text style={styles.cancelButtonText}>Cancel</Text>
-              </Pressable>
-              <Pressable
-                accessibilityRole="button"
-                disabled={isSaving}
-                onPress={saveProfile}
-                style={[styles.saveButton, isSaving && styles.disabledButton]}
-              >
-                <Text style={styles.saveButtonText}>
-                  {isSaving ? 'Saving...' : 'Save'}
-                </Text>
-              </Pressable>
-            </View>
-          </View>
-        </KeyboardAvoidingView>
+        <SafeAreaView edges={['bottom']} style={styles.modalOverlay}>
+          <KeyboardAvoidingView
+            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+            style={styles.modalKeyboard}
+          >
+            <ScrollView
+              contentContainerStyle={styles.modalScrollContent}
+              keyboardShouldPersistTaps="handled"
+            >
+              <View style={styles.modalCard}>
+                <Text style={styles.modalTitle}>Edit profile</Text>
+                <Text style={styles.inputLabel}>Name</Text>
+                <TextInput
+                  autoCapitalize="words"
+                  onChangeText={(name) =>
+                    setDraftProfile((current) => ({ ...current, name }))
+                  }
+                  placeholder="Your name"
+                  style={styles.input}
+                  value={draftProfile.name}
+                />
+                <Text style={styles.inputLabel}>Username</Text>
+                <TextInput
+                  autoCapitalize="none"
+                  onChangeText={(username) =>
+                    setDraftProfile((current) => ({ ...current, username }))
+                  }
+                  placeholder="Your username"
+                  style={styles.input}
+                  value={draftProfile.username}
+                />
+                <Text style={styles.inputLabel}>About</Text>
+                <TextInput
+                  multiline
+                  onChangeText={(bio) =>
+                    setDraftProfile((current) => ({ ...current, bio }))
+                  }
+                  placeholder="A little about you"
+                  style={[styles.input, styles.bioInput]}
+                  textAlignVertical="top"
+                  value={draftProfile.bio}
+                />
+                <View style={styles.modalActions}>
+                  <Pressable
+                    accessibilityRole="button"
+                    disabled={isSaving}
+                    onPress={() => setIsEditVisible(false)}
+                    style={({ pressed }) => [
+                      styles.cancelButton,
+                      pressed && styles.pressedButton,
+                    ]}
+                  >
+                    <Text style={styles.cancelButtonText}>Cancel</Text>
+                  </Pressable>
+                  <Pressable
+                    accessibilityRole="button"
+                    disabled={isSaving}
+                    onPress={saveProfile}
+                    style={({ pressed }) => [
+                      styles.saveButton,
+                      isSaving && styles.disabledButton,
+                      pressed && !isSaving && styles.pressedButton,
+                    ]}
+                  >
+                    <Text style={styles.saveButtonText}>
+                      {isSaving ? 'Saving...' : 'Save'}
+                    </Text>
+                  </Pressable>
+                </View>
+              </View>
+            </ScrollView>
+          </KeyboardAvoidingView>
+        </SafeAreaView>
       </Modal>
     </SafeAreaView>
   );
@@ -249,30 +262,29 @@ const styles = StyleSheet.create({
     borderColor: colors.divider,
     borderRadius: radii.card,
     borderWidth: StyleSheet.hairlineWidth,
-    padding: spacing.xl,
+    paddingHorizontal: spacing.xl,
+    paddingVertical: spacing.xxl,
+  },
+  avatarFrame: {
+    alignItems: 'center',
+    backgroundColor: colors.primarySoft,
+    borderRadius: 64,
+    padding: spacing.xs,
   },
   name: {
     color: colors.text,
-    fontSize: fontSizes.sectionHeading,
+    fontSize: fontSizes.screenHeading,
     fontWeight: fontWeights.bold,
-    marginTop: spacing.md,
+    marginTop: spacing.lg,
   },
   username: {
     color: colors.secondaryText,
     fontSize: fontSizes.body,
     marginTop: spacing.xs,
   },
-  editButton: {
-    backgroundColor: colors.primary,
-    borderRadius: radii.control,
+  editButtonContainer: {
     marginTop: spacing.lg,
-    paddingHorizontal: spacing.xl,
-    paddingVertical: spacing.sm,
-  },
-  editButtonText: {
-    color: colors.card,
-    fontSize: fontSizes.body,
-    fontWeight: fontWeights.semibold,
+    minWidth: 150,
   },
   section: {
     backgroundColor: colors.card,
@@ -280,17 +292,18 @@ const styles = StyleSheet.create({
     borderRadius: radii.card,
     borderWidth: StyleSheet.hairlineWidth,
     marginTop: spacing.md,
-    padding: spacing.base,
+    padding: spacing.lg,
   },
   sectionTitle: {
-    color: colors.secondaryText,
-    fontSize: fontSizes.bodySmall,
+    color: colors.primary,
+    fontSize: fontSizes.caption,
     fontWeight: fontWeights.semibold,
+    letterSpacing: 0.8,
   },
   sectionValue: {
     color: colors.text,
     fontSize: fontSizes.body,
-    lineHeight: 24,
+    lineHeight: 25,
     marginTop: spacing.sm,
   },
   helperText: {
@@ -312,6 +325,13 @@ const styles = StyleSheet.create({
   modalOverlay: {
     backgroundColor: 'rgba(17, 24, 39, 0.4)',
     flex: 1,
+  },
+  modalKeyboard: {
+    flex: 1,
+    justifyContent: 'flex-end',
+  },
+  modalScrollContent: {
+    flexGrow: 1,
     justifyContent: 'flex-end',
   },
   modalCard: {
@@ -320,6 +340,11 @@ const styles = StyleSheet.create({
     borderTopRightRadius: radii.card,
     padding: spacing.base,
     paddingBottom: spacing.xl,
+    shadowColor: '#101828',
+    shadowOffset: { width: 0, height: -4 },
+    shadowOpacity: 0.08,
+    shadowRadius: 12,
+    elevation: 8,
   },
   modalTitle: {
     color: colors.text,
@@ -354,9 +379,11 @@ const styles = StyleSheet.create({
     marginTop: spacing.lg,
   },
   cancelButton: {
+    alignItems: 'center',
     borderRadius: radii.control,
     justifyContent: 'center',
     marginRight: spacing.sm,
+    minHeight: 44,
     paddingHorizontal: spacing.md,
   },
   cancelButtonText: {
@@ -369,6 +396,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
     borderRadius: radii.control,
     justifyContent: 'center',
+    minHeight: 44,
     minWidth: 88,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
@@ -380,5 +408,8 @@ const styles = StyleSheet.create({
   },
   disabledButton: {
     opacity: 0.6,
+  },
+  pressedButton: {
+    opacity: 0.82,
   },
 });

@@ -1,13 +1,13 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import AppButton from '../components/AppButton';
 import ChatList from '../components/ChatList';
 import SearchBar from '../components/SearchBar';
 import {
   colors,
   fontSizes,
   fontWeights,
-  radii,
   spacing,
 } from '../theme';
 
@@ -34,17 +34,21 @@ export default function ChatsScreen({ navigation, chats }) {
   });
 
   return (
-    <SafeAreaView edges={['left', 'right', 'bottom']} style={styles.container}>
-      <View style={styles.heading}>
-        <Text style={styles.headingText}>Recent chats</Text>
+    <SafeAreaView
+      edges={['top', 'left', 'right', 'bottom']}
+      style={styles.container}
+    >
+      <View style={styles.header}>
+        <View>
+          <Text style={styles.eyebrow}>YOUR MESSAGES</Text>
+          <Text style={styles.headingText}>Chats</Text>
+        </View>
+        <AppButton
+          onPress={() => navigation.navigate('DiscoverPeople')}
+          title="Discover"
+          variant="secondary"
+        />
       </View>
-      <Pressable
-        accessibilityRole="button"
-        onPress={() => navigation.navigate('DiscoverPeople')}
-        style={styles.discoverButton}
-      >
-        <Text style={styles.discoverButtonText}>Discover People</Text>
-      </Pressable>
       <SearchBar
         accessibilityLabel="Search conversations"
         onChangeText={setSearchQuery}
@@ -65,27 +69,24 @@ const styles = StyleSheet.create({
     backgroundColor: colors.background,
     flex: 1,
   },
-  heading: {
-    paddingBottom: spacing.sm,
+  header: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'space-between',
     paddingHorizontal: spacing.base,
-    paddingTop: spacing.md,
+    paddingBottom: spacing.md,
+    paddingTop: spacing.lg,
+  },
+  eyebrow: {
+    color: colors.primary,
+    fontSize: fontSizes.caption,
+    fontWeight: fontWeights.semibold,
+    letterSpacing: 1.1,
   },
   headingText: {
     color: colors.text,
-    fontSize: fontSizes.sectionHeading,
-    fontWeight: fontWeights.semibold,
-  },
-  discoverButton: {
-    alignItems: 'center',
-    backgroundColor: colors.primary,
-    borderRadius: radii.control,
-    marginBottom: spacing.md,
-    marginHorizontal: spacing.base,
-    paddingVertical: spacing.md,
-  },
-  discoverButtonText: {
-    color: colors.card,
-    fontSize: fontSizes.body,
-    fontWeight: fontWeights.semibold,
+    fontSize: fontSizes.screenHeading,
+    fontWeight: fontWeights.bold,
+    marginTop: spacing.xs,
   },
 });

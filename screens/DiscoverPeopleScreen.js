@@ -11,6 +11,8 @@ import {
 } from 'react-native';
 import { useFocusEffect } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import AppButton from '../components/AppButton';
+import Avatar from '../components/Avatar';
 import SearchBar from '../components/SearchBar';
 import { colors, fontSizes, fontWeights, radii, spacing } from '../theme';
 
@@ -71,18 +73,31 @@ function formatSyncTime(timestamp) {
 function PersonCard({ person, onStartChat }) {
   return (
     <View style={styles.personCard}>
-      <Text style={styles.personName}>{person.name}</Text>
-      <Text style={styles.personDetail}>@{person.username}</Text>
-      <Text style={styles.personDetail}>{person.email}</Text>
-      <Text style={styles.personCity}>{person.city}</Text>
-      <Pressable
-        accessibilityLabel={`Start chat with ${person.name}`}
-        accessibilityRole="button"
-        onPress={() => onStartChat(person)}
-        style={styles.startChatButton}
-      >
-        <Text style={styles.startChatButtonText}>Start Chat</Text>
-      </Pressable>
+      <View style={styles.personHeader}>
+        <Avatar name={person.name} size={48} />
+        <View style={styles.personIdentity}>
+          <Text numberOfLines={1} style={styles.personName}>
+            {person.name}
+          </Text>
+          <Text numberOfLines={1} style={styles.personUsername}>
+            @{person.username}
+          </Text>
+        </View>
+        <AppButton
+          accessibilityLabel={`Start chat with ${person.name}`}
+          onPress={() => onStartChat(person)}
+          title="Chat"
+          variant="secondary"
+        />
+      </View>
+      <View style={styles.personInformation}>
+        <Text numberOfLines={1} style={styles.personDetail}>
+          {person.email}
+        </Text>
+        <Text numberOfLines={1} style={styles.personCity}>
+          {person.city}
+        </Text>
+      </View>
     </View>
   );
 }
@@ -92,6 +107,11 @@ function EmptyPeopleState({ hasSearch }) {
     <View style={styles.emptyState}>
       <Text style={styles.emptyText}>
         {hasSearch ? 'No people match your search.' : 'No people found.'}
+      </Text>
+      <Text style={styles.emptyHint}>
+        {hasSearch
+          ? 'Try searching by name, username, or email.'
+          : 'Pull down to refresh the list.'}
       </Text>
     </View>
   );
@@ -274,16 +294,13 @@ export default function DiscoverPeopleScreen({
           <Text style={styles.errorText}>
             Could not load people. Check your connection and try again.
           </Text>
-          <Pressable
-            accessibilityRole="button"
-            onPress={refreshPeople}
-            style={styles.retryButton}
-          >
-            <Text style={styles.retryButtonText}>Retry</Text>
-          </Pressable>
+          <AppButton onPress={refreshPeople} title="Try again" />
         </View>
       ) : (
         <View style={styles.listContainer}>
+          <Text style={styles.screenIntro}>
+            Find people to start a conversation.
+          </Text>
           <SearchBar
             accessibilityLabel="Search people"
             onChangeText={setSearchQuery}
@@ -355,7 +372,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   listHeader: {
-    marginBottom: spacing.sm,
+    marginBottom: spacing.md,
   },
   lastSyncedText: {
     color: colors.secondaryText,
@@ -393,36 +410,48 @@ const styles = StyleSheet.create({
     borderColor: colors.divider,
     borderRadius: radii.card,
     borderWidth: StyleSheet.hairlineWidth,
-    marginBottom: spacing.sm,
-    padding: spacing.base,
+    marginBottom: spacing.md,
+    padding: spacing.md,
+  },
+  personHeader: {
+    alignItems: 'center',
+    flexDirection: 'row',
+  },
+  personIdentity: {
+    flex: 1,
+    marginHorizontal: spacing.md,
   },
   personName: {
     color: colors.text,
     fontSize: fontSizes.body,
     fontWeight: fontWeights.semibold,
-    marginBottom: spacing.xs,
   },
-  personDetail: {
+  personUsername: {
     color: colors.secondaryText,
-    fontSize: fontSizes.bodySmall,
-    marginBottom: spacing.xs,
-  },
-  personCity: {
-    color: colors.text,
     fontSize: fontSizes.bodySmall,
     marginTop: spacing.xs,
   },
-  startChatButton: {
-    alignItems: 'center',
-    backgroundColor: colors.primary,
-    borderRadius: radii.control,
+  personInformation: {
+    borderTopColor: colors.divider,
+    borderTopWidth: StyleSheet.hairlineWidth,
     marginTop: spacing.md,
-    paddingVertical: spacing.sm,
+    paddingTop: spacing.sm,
   },
-  startChatButtonText: {
-    color: colors.card,
+  personDetail: {
+    color: colors.secondaryText,
+    fontSize: fontSizes.caption,
+    marginBottom: spacing.xs,
+  },
+  personCity: {
+    color: colors.secondaryText,
+    fontSize: fontSizes.caption,
+  },
+  screenIntro: {
+    color: colors.secondaryText,
     fontSize: fontSizes.bodySmall,
-    fontWeight: fontWeights.semibold,
+    marginBottom: spacing.md,
+    marginHorizontal: spacing.base,
+    marginTop: spacing.sm,
   },
   stateContainer: {
     alignItems: 'center',
@@ -441,26 +470,23 @@ const styles = StyleSheet.create({
     marginBottom: spacing.md,
     textAlign: 'center',
   },
-  retryButton: {
-    alignItems: 'center',
-    backgroundColor: colors.primary,
-    borderRadius: radii.control,
-    minWidth: 120,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md,
-  },
-  retryButtonText: {
-    color: colors.card,
-    fontSize: fontSizes.body,
-    fontWeight: fontWeights.semibold,
-  },
   emptyState: {
     alignItems: 'center',
     flex: 1,
     justifyContent: 'center',
+    paddingHorizontal: spacing.lg,
   },
   emptyText: {
+    color: colors.text,
+    fontSize: fontSizes.sectionHeading,
+    fontWeight: fontWeights.semibold,
+    textAlign: 'center',
+  },
+  emptyHint: {
     color: colors.secondaryText,
-    fontSize: fontSizes.body,
+    fontSize: fontSizes.bodySmall,
+    lineHeight: 21,
+    marginTop: spacing.sm,
+    textAlign: 'center',
   },
 });

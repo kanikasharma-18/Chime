@@ -10,7 +10,6 @@ import {
   StyleSheet,
   Text,
   TextInput,
-  useWindowDimensions,
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -31,18 +30,26 @@ function ConversationHeader({ chat }) {
       <Avatar
         imageSource={chat.imageSource}
         name={chat.name}
-        size={36}
+        size={40}
       />
       <View style={styles.headerDetails}>
         <Text numberOfLines={1} style={styles.headerName}>
           {chat.name}
         </Text>
         {typeof chat.isOnline === 'boolean' ? (
-          <Text
-            style={chat.isOnline ? styles.onlineStatus : styles.offlineStatus}
-          >
-            {chat.isOnline ? 'Online' : 'Offline'}
-          </Text>
+          <View style={styles.statusRow}>
+            <View
+              style={[
+                styles.statusDot,
+                chat.isOnline ? styles.onlineStatusDot : styles.offlineStatusDot,
+              ]}
+            />
+            <Text
+              style={chat.isOnline ? styles.onlineStatus : styles.offlineStatus}
+            >
+              {chat.isOnline ? 'Online' : 'Offline'}
+            </Text>
+          </View>
         ) : null}
       </View>
     </View>
@@ -229,6 +236,9 @@ export default function ChatScreen({
           <ScrollView
             ref={scrollViewRef}
             contentContainerStyle={styles.messageList}
+            keyboardDismissMode={
+              Platform.OS === 'ios' ? 'interactive' : 'on-drag'
+            }
             keyboardShouldPersistTaps="handled"
             onContentSizeChange={() =>
               scrollViewRef.current?.scrollToEnd({ animated: true })
@@ -361,6 +371,23 @@ const styles = StyleSheet.create({
     color: colors.text,
     fontSize: fontSizes.body,
     fontWeight: fontWeights.semibold,
+  },
+  statusRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    marginTop: 2,
+  },
+  statusDot: {
+    borderRadius: 4,
+    height: 7,
+    marginRight: spacing.xs,
+    width: 7,
+  },
+  onlineStatusDot: {
+    backgroundColor: colors.success,
+  },
+  offlineStatusDot: {
+    backgroundColor: colors.secondaryText,
   },
   onlineStatus: {
     color: colors.success,

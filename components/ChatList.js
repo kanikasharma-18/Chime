@@ -39,14 +39,17 @@ const styles = StyleSheet.create({
   content: {
     paddingBottom: spacing.xl,
     paddingHorizontal: spacing.base,
+    paddingTop: spacing.xs,
   },
   emptyList: {
     flexGrow: 1,
     justifyContent: 'center',
     paddingHorizontal: spacing.base,
+    paddingVertical: spacing.xxl,
   },
   emptyState: {
     alignItems: 'center',
+    paddingHorizontal: spacing.lg,
   },
   emptyHeading: {
     color: colors.text,
@@ -57,6 +60,7 @@ const styles = StyleSheet.create({
   emptyMessage: {
     color: colors.secondaryText,
     fontSize: fontSizes.bodySmall,
+    lineHeight: 21,
     marginTop: spacing.sm,
     textAlign: 'center',
   },
