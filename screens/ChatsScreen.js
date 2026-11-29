@@ -1,4 +1,4 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import ChatList from '../components/ChatList';
 import {
@@ -15,6 +15,13 @@ export default function ChatsScreen({ navigation, chats }) {
       <View style={styles.heading}>
         <Text style={styles.headingText}>Recent chats</Text>
       </View>
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => navigation.navigate('DiscoverPeople')}
+        style={styles.discoverButton}
+      >
+        <Text style={styles.discoverButtonText}>Discover People</Text>
+      </Pressable>
       <View
         accessibilityLabel="Search conversations"
         accessible
@@ -47,6 +54,19 @@ const styles = StyleSheet.create({
   headingText: {
     color: colors.text,
     fontSize: fontSizes.sectionHeading,
+    fontWeight: fontWeights.semibold,
+  },
+  discoverButton: {
+    alignItems: 'center',
+    backgroundColor: colors.primary,
+    borderRadius: radii.control,
+    marginBottom: spacing.md,
+    marginHorizontal: spacing.base,
+    paddingVertical: spacing.md,
+  },
+  discoverButtonText: {
+    color: colors.card,
+    fontSize: fontSizes.body,
     fontWeight: fontWeights.semibold,
   },
   searchBar: {

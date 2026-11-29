@@ -13,6 +13,7 @@ import {
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import ChatScreen from './screens/ChatScreen';
 import ChatsScreen from './screens/ChatsScreen';
+import DiscoverPeopleScreen from './screens/DiscoverPeopleScreen';
 import ProfileScreen from './screens/ProfileScreen';
 import initialChats from './data/chats.json';
 import { colors, fontSizes, fontWeights, spacing } from './theme';
@@ -233,6 +234,11 @@ function ChatsStackNavigator() {
           />
         )}
       </Stack.Screen>
+      <Stack.Screen
+        name="DiscoverPeople"
+        component={DiscoverPeopleScreen}
+        options={{ title: 'Discover People' }}
+      />
     </Stack.Navigator>
   );
 }
