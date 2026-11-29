@@ -16,9 +16,14 @@ export default function MessageBubble({
   timestamp,
   sender,
   reaction,
+  deliveryStatus,
+  onRetry,
   onReactionChange,
 }) {
   const [isReactionPickerVisible, setIsReactionPickerVisible] = useState(false);
+  const outgoingStatus = isOwnMessage
+    ? deliveryStatus || 'sent'
+    : null;
 
   function handleReactionPress(selectedReaction) {
     onReactionChange?.(
@@ -55,6 +60,31 @@ export default function MessageBubble({
           >
             {timestamp}
           </Text>
+        ) : null}
+        {outgoingStatus ? (
+          <View style={styles.deliveryStatusRow}>
+            <Text
+              style={[
+                styles.deliveryStatus,
+                outgoingStatus === 'failed' && styles.failedDeliveryStatus,
+              ]}
+            >
+              {outgoingStatus === 'sending'
+                ? 'Sending'
+                : outgoingStatus === 'failed'
+                  ? 'Failed'
+                  : 'Sent'}
+            </Text>
+            {outgoingStatus === 'failed' && onRetry ? (
+              <Pressable
+                accessibilityLabel="Retry sending message"
+                accessibilityRole="button"
+                onPress={onRetry}
+              >
+                <Text style={styles.retryText}>Retry</Text>
+              </Pressable>
+            ) : null}
+          </View>
         ) : null}
       </View>
       <View
@@ -187,5 +217,26 @@ const styles = StyleSheet.create({
   },
   ownMessageTimestamp: {
     color: colors.card,
+  },
+  deliveryStatusRow: {
+    alignItems: 'center',
+    flexDirection: 'row',
+    justifyContent: 'flex-end',
+    marginTop: spacing.xs,
+  },
+  deliveryStatus: {
+    color: '#DBEAFE',
+    fontSize: fontSizes.caption,
+    fontWeight: fontWeights.medium,
+  },
+  failedDeliveryStatus: {
+    color: '#FECACA',
+  },
+  retryText: {
+    color: colors.card,
+    fontSize: fontSizes.caption,
+    fontWeight: fontWeights.semibold,
+    marginLeft: spacing.sm,
+    textDecorationLine: 'underline',
   },
 });
