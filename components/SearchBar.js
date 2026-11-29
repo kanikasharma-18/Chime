@@ -34,7 +34,10 @@ export default function SearchBar({
           accessibilityRole="button"
           hitSlop={8}
           onPress={() => onChangeText('')}
-          style={styles.clearButton}
+          style={({ pressed }) => [
+            styles.clearButton,
+            pressed && styles.pressedClearButton,
+          ]}
         >
           <Text style={styles.clearText}>×</Text>
         </Pressable>
@@ -78,12 +81,12 @@ const styles = StyleSheet.create({
   },
   searchHandle: {
     backgroundColor: colors.secondaryText,
-    bottom: 1,
+    bottom: 4,
     height: 2,
     position: 'absolute',
-    right: 0,
+    right: 2,
     transform: [{ rotate: '45deg' }],
-    width: 8,
+    width: 7,
   },
   input: {
     color: colors.text,
@@ -100,6 +103,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     marginLeft: spacing.sm,
     width: 28,
+  },
+  pressedClearButton: {
+    opacity: 0.72,
   },
   clearText: {
     color: colors.secondaryText,

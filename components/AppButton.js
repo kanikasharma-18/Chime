@@ -64,6 +64,6 @@ const styles = StyleSheet.create({
     fontWeight: fontWeights.semibold,
   },
   primaryTitle: {
-    color: colors.card,
+    color: colors.onPrimary,
   },
 });
