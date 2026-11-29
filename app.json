@@ -4,6 +4,16 @@
     "slug": "chime",
     "version": "1.0.0",
     "orientation": "portrait",
-    "userInterfaceStyle": "automatic"
+    "userInterfaceStyle": "automatic",
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Chime needs photo library access when you choose an image to attach.",
+          "cameraPermission": "Chime needs camera access when you choose to take a photo.",
+          "microphonePermission": false
+        }
+      ]
+    ]
   }
 }
