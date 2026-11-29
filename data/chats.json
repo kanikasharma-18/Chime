@@ -38,6 +38,7 @@
     "name": "Isha Patel",
     "lastMessage": "Thanks for sharing the notes.",
     "time": "Yesterday",
+    "unreadCount": 0,
     "isOnline": false,
     "messages": [
       {
@@ -99,6 +100,234 @@
         "text": "We can meet after the lecture.",
         "isOwnMessage": false,
         "timestamp": "1:30 PM"
+      }
+    ]
+  },
+  {
+    "id": "4",
+    "name": "Maya Chen",
+    "lastMessage": "The cafe near the library works for me.",
+    "time": "11:24 AM",
+    "unreadCount": 1,
+    "isOnline": true,
+    "messages": [
+      {
+        "id": "1",
+        "text": "Want to study together before the quiz?",
+        "isOwnMessage": true,
+        "timestamp": "11:08 AM"
+      },
+      {
+        "id": "2",
+        "text": "Sure, are you free around noon?",
+        "isOwnMessage": false,
+        "timestamp": "11:15 AM"
+      },
+      {
+        "id": "3",
+        "text": "The cafe near the library works for me.",
+        "isOwnMessage": false,
+        "timestamp": "11:24 AM"
+      }
+    ]
+  },
+  {
+    "id": "5",
+    "name": "Rohan Kapoor",
+    "lastMessage": "I sent you the updated slides.",
+    "time": "10:56 AM",
+    "unreadCount": 0,
+    "isOnline": false,
+    "messages": [
+      {
+        "id": "1",
+        "text": "Could you check the title slide when you get a chance?",
+        "isOwnMessage": true,
+        "timestamp": "10:31 AM"
+      },
+      {
+        "id": "2",
+        "text": "Yes, I will make the spacing consistent.",
+        "isOwnMessage": false,
+        "timestamp": "10:42 AM"
+      },
+      {
+        "id": "3",
+        "text": "I sent you the updated slides.",
+        "isOwnMessage": false,
+        "timestamp": "10:56 AM"
+      }
+    ]
+  },
+  {
+    "id": "6",
+    "name": "Nina Williams",
+    "lastMessage": "Thanks! See you there.",
+    "time": "9:38 AM",
+    "unreadCount": 0,
+    "isOnline": true,
+    "messages": [
+      {
+        "id": "1",
+        "text": "The weekend market is back this Saturday.",
+        "isOwnMessage": false,
+        "timestamp": "9:20 AM"
+      },
+      {
+        "id": "2",
+        "text": "That sounds fun. Want to go together?",
+        "isOwnMessage": true,
+        "timestamp": "9:29 AM"
+      },
+      {
+        "id": "3",
+        "text": "Thanks! See you there.",
+        "isOwnMessage": false,
+        "timestamp": "9:38 AM"
+      }
+    ]
+  },
+  {
+    "id": "7",
+    "name": "Dev Patel",
+    "lastMessage": "Perfect, I will bring the adapter.",
+    "time": "Yesterday",
+    "unreadCount": 2,
+    "isOnline": false,
+    "messages": [
+      {
+        "id": "1",
+        "text": "Do you still have the HDMI adapter?",
+        "isOwnMessage": true,
+        "timestamp": "Yesterday"
+      },
+      {
+        "id": "2",
+        "text": "Yes, I found it in my backpack.",
+        "isOwnMessage": false,
+        "timestamp": "Yesterday"
+      },
+      {
+        "id": "3",
+        "text": "Perfect, I will bring the adapter.",
+        "isOwnMessage": false,
+        "timestamp": "Yesterday"
+      }
+    ]
+  },
+  {
+    "id": "8",
+    "name": "Sofia Garcia",
+    "lastMessage": "Those photos turned out great!",
+    "time": "Yesterday",
+    "unreadCount": 0,
+    "isOnline": true,
+    "messages": [
+      {
+        "id": "1",
+        "text": "I shared the photos from the art walk.",
+        "isOwnMessage": false,
+        "timestamp": "Yesterday"
+      },
+      {
+        "id": "2",
+        "text": "Those photos turned out great!",
+        "isOwnMessage": true,
+        "timestamp": "Yesterday"
+      }
+    ]
+  },
+  {
+    "id": "9",
+    "name": "Ethan Brooks",
+    "lastMessage": "I can cover the first shift.",
+    "time": "Tuesday",
+    "unreadCount": 1,
+    "isOnline": false,
+    "messages": [
+      {
+        "id": "1",
+        "text": "We still need someone for the morning volunteer shift.",
+        "isOwnMessage": false,
+        "timestamp": "Tuesday"
+      },
+      {
+        "id": "2",
+        "text": "I can cover the first shift.",
+        "isOwnMessage": true,
+        "timestamp": "Tuesday"
+      }
+    ]
+  },
+  {
+    "id": "10",
+    "name": "Priya Nair",
+    "lastMessage": "Added the recipe to our shared list.",
+    "time": "Monday",
+    "unreadCount": 0,
+    "isOnline": false,
+    "messages": [
+      {
+        "id": "1",
+        "text": "Do you remember the lentil soup recipe from Sunday?",
+        "isOwnMessage": true,
+        "timestamp": "Monday"
+      },
+      {
+        "id": "2",
+        "text": "Yes, I wrote down the ingredients.",
+        "isOwnMessage": false,
+        "timestamp": "Monday"
+      },
+      {
+        "id": "3",
+        "text": "Added the recipe to our shared list.",
+        "isOwnMessage": false,
+        "timestamp": "Monday"
+      }
+    ]
+  },
+  {
+    "id": "11",
+    "name": "Lucas Martin",
+    "lastMessage": "The train gets in at 6:15.",
+    "time": "Sunday",
+    "unreadCount": 3,
+    "isOnline": false,
+    "messages": [
+      {
+        "id": "1",
+        "text": "What time does your train arrive?",
+        "isOwnMessage": true,
+        "timestamp": "Sunday"
+      },
+      {
+        "id": "2",
+        "text": "The train gets in at 6:15.",
+        "isOwnMessage": false,
+        "timestamp": "Sunday"
+      }
+    ]
+  },
+  {
+    "id": "12",
+    "name": "Ava Thompson",
+    "lastMessage": "Congrats again on finishing the course!",
+    "time": "Saturday",
+    "unreadCount": 0,
+    "isOnline": true,
+    "messages": [
+      {
+        "id": "1",
+        "text": "I finally submitted the final project.",
+        "isOwnMessage": true,
+        "timestamp": "Saturday"
+      },
+      {
+        "id": "2",
+        "text": "Congrats again on finishing the course!",
+        "isOwnMessage": false,
+        "timestamp": "Saturday"
       }
     ]
   }
